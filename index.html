@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KALINGA 751</title>
+<meta name="description" content="Walk and drive through KIIT and 10 km of Bhubaneswar in 3D, in the browser. Real map, one year of recorded weather, traffic, people, day and night. A student project, not official.">
+<meta property="og:title" content="KALINGA 751"><meta property="og:description" content="Walk and drive through KIIT and 10 km of Bhubaneswar in 3D, in the browser. Real map, one year of recorded weather, traffic, people, day and night. A student project, not official."><meta property="og:type" content="website"><meta property="og:url" content="https://govindtech-official.github.io/kalinga-751/"><meta property="og:image" content="https://govindtech-official.github.io/kalinga-751/pictures/kiit-square-night-rain.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="map.css">
+</head>
+<body data-size="10738184">
+<canvas id="view" tabindex="0" aria-label="3D map. Drag to move, right-drag to turn, scroll to zoom."></canvas>
+<canvas id="trace" hidden aria-hidden="true"></canvas>
+<div id="marks" aria-hidden="true"></div>
+<p id="pin" hidden aria-hidden="true"></p>
+<div id="says" aria-live="polite"></div>
+<div id="veil"></div>
+<div id="stick" aria-hidden="true"><i id="knob"></i></div>
+<p id="mine" aria-hidden="true"></p>
+
+<section id="load" role="status">
+  <h1 id="loadname" aria-label="Kalinga 751"><span>KALINGA</span><b>751</b></h1>
+  <p id="loadsub">KIIT and 10 km of Bhubaneswar</p>
+  <div class="road"><i id="loadbar"></i></div>
+  <p id="loadtext">Loading the map</p>
+</section>
+
+<div id="ui" hidden>
+  <div id="place">
+    <button id="sign" aria-expanded="false" aria-controls="list"><b id="where">Campus 6</b><span id="from"></span></button>
+    <label id="find"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.2"/><path d="m14.8 14.8 5.400 5.400"/></svg><input id="q" type="text" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" aria-label="Search a place" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Campus, hostel, room, shop"><kbd>/</kbd></label>
+    <div id="list" hidden><div id="cats" role="group" aria-label="Kinds of places"></div><div id="hits" role="listbox" aria-label="Places"></div><p id="hitnote" role="status"></p></div>
+  </div>
+
+  <div id="side">
+    <button id="north" title="Face north" aria-label="Face north"><svg viewBox="0 0 40 40" width="40" height="40"><g id="needle"><path d="M20 6 26 20H14Z" fill="#e5362b"/><path d="M20 34 14 20h12Z" fill="#fff"/></g></svg></button>
+    <button id="walk" title="Walk here" aria-label="Walk here" aria-pressed="false"><svg viewBox="0 0 40 40" width="40" height="40" fill="#fff"><circle cx="21.5" cy="8.4" r="3.5"/><path d="M19.3 13.2c1.7-.7 3.6-.2 4.5 1.4l1.7 3.1 4 1.9c1.8.9.7 3.4-1.1 2.7l-4.7-2-1-1.3-1 5 3.6 4 1.3 6.3c.4 2.1-2.6 2.8-3.2.7l-1.4-5.6-4.3-3.8-1.5 4.4-4.4 5.3c-1.4 1.6-3.8-.2-2.6-2l3.8-5.2 2.4-9.5-2.1 1.1-.9 4.1c-.5 1.8-3.1 1.3-2.8-.6l.9-5.1c.1-.7.5-1.2 1.1-1.5Z"/></svg></button>
+    <button id="qual" aria-expanded="false" aria-controls="qlist"><span id="qname">High</span><span id="fps"></span></button>
+    <div id="qlist" hidden role="group" aria-label="Quality"><button data-q="low">Low</button><button data-q="medium">Medium</button><button data-q="high">High</button><div id="looks" role="group" aria-label="Colour of the picture"><button data-look="natural">Natural</button><button data-look="cinema">Cinema</button><button data-look="vivid">Vivid</button><button data-look="film">Old film</button></div><button id="lifeon" role="switch" aria-checked="true">People and traffic</button><button id="soundon" role="switch" aria-checked="false">Sound</button><button id="aboutopen">About this map</button></div>
+  </div>
+
+  <div id="clock">
+    <button id="play" aria-pressed="false" aria-label="Run the day"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path id="playicon" d="M7 4.5v15l12.5-7.5Z"/></svg></button>
+    <div id="day">
+      <div id="now"><output id="time" for="hour"></output><button id="wxopen" aria-expanded="false" aria-controls="wx"><b id="wxday"></b><span id="wxnow"></span></button></div>
+      <div id="strip"><canvas id="sky" width="480" height="24"></canvas><input id="hour" type="range" min="0" max="24" step="0.05" aria-label="Time of day"><i id="hand"></i></div>
+      <div id="phases"></div>
+    </div>
+    <section id="wx" hidden aria-label="Date and weather">
+      <button id="wxclose" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <h2 id="yearday"></h2><p id="yearsum"></p>
+      <div id="yearbox"><canvas id="yearbars" aria-hidden="true"></canvas><input id="year" type="range" min="0" max="364" step="1" aria-label="Day of the year"><i id="yearhand"></i></div>
+      <div id="months" aria-hidden="true"><i>Jan</i><i>Feb</i><i>Mar</i><i>Apr</i><i>May</i><i>Jun</i><i>Jul</i><i>Aug</i><i>Sep</i><i>Oct</i><i>Nov</i><i>Dec</i></div>
+      <div id="wxgo" role="group" aria-label="Go to a day"></div>
+      <h3 id="wxhour"></h3><dl id="wxrows"></dl>
+      <div id="wxkind" role="group" aria-label="Weather"><button data-w="real">As recorded</button><button data-w="clear">Clear</button><button data-w="cloudy">Cloudy</button><button data-w="fog">Fog</button><button data-w="drizzle">Drizzle</button><button data-w="rain">Rain</button><button data-w="storm">Storm</button></div>
+      <p id="wxfrom">Blue bars: rain of each day. Weather of every half hour from 26 Dec 2025 to 25 Dec 2026, from the reports of Bhubaneswar airport. How many mm fell is partly estimated.</p>
+    </section>
+  </div>
+  <div id="who" hidden>
+    <button id="whoclose" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <b id="whoname"></b><span id="whojob"></span>
+    <dl><dt>Now</dt><dd id="whogoal"></dd><dt>Mood</dt><dd id="whomood"></dd><dt>You</dt><dd id="whothink"></dd></dl>
+    <div id="whobar"><i></i></div>
+    <div class="row"><button id="whotalk">Talk</button><button id="whoway">Ask the way</button></div>
+    <div id="asks" hidden></div>
+  </div>
+  <section id="spot" hidden aria-label="Chosen place">
+    <button id="spotclose" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div id="spothead"></div>
+    <dl id="spotrows"></dl>
+    <p id="spotroute" role="status" hidden></p>
+    <div class="row"><button id="spotway">Show the way</button><button id="spotgo">Go there</button></div>
+    <button id="spotsend" hidden>Send KQAT here</button>
+    <button id="spotplan" hidden>Second-floor plan</button>
+    <div id="spotin"></div>
+    <p id="spotsure"></p>
+  </section>
+  <p id="doorkey" hidden><i class="dot camp"></i>Campus<span>, open</span><i class="dot pub"></i>Public<span>, open</span><i class="dot shut"></i>Locked<button>Normal colours</button></p>
+  <div id="walkhud" hidden>
+    <div id="guide" hidden><svg id="guidearrow" viewBox="0 0 40 40" width="34" height="34"><path d="M20 4 33 34 20 27 7 34Z" fill="#fff"/></svg><b id="guidename"></b><span id="guidefar"></span></div>
+    <p id="note" hidden role="status"></p>
+    <div id="acts">
+      <button id="dogate" hidden><kbd>G</kbd><span id="gatename">Go in</span></button>
+      <button id="dofix" hidden><kbd>R</kbd><span>Back on the road</span></button>
+      <button id="docar" hidden><kbd>F</kbd><span id="carname">Get in</span></button>
+      <button id="dotalk" hidden><kbd>E</kbd><span id="talkname">Talk</span></button>
+      <div id="more">
+        <button id="dogreet"><kbd>N</kbd><span>Namaste</span></button>
+        <button id="docall"><kbd>C</kbd><span>Call out</span></button>
+        <button id="dohorn"><kbd>H</kbd><span>Horn</span></button>
+        <button id="dorun" aria-pressed="false"><span>Run</span></button>
+        <button id="dogarage"><kbd>B</kbd><span id="garagename">Get a vehicle</span></button>
+        <button id="doview"><kbd>V</kbd><span id="viewname">Own eyes</span></button>
+        <button id="dofind"><kbd>/</kbd><span>Find a place</span></button>
+        <button id="leave"><kbd>M</kbd><span>Map</span></button>
+      </div>
+    </div>
+    <div id="dash"><canvas id="minimap" width="208" height="208" role="img" aria-label="Small map around you"></canvas><div id="dashtext"><p id="speed" hidden><b id="kmh">0</b> km/h</p><p id="onroad"></p></div></div>
+    <div id="pedals" aria-hidden="true"><button id="brk" tabindex="-1">Brake</button><button id="gas" tabindex="-1">Go</button></div>
+    <div id="garage" hidden role="group" aria-label="Vehicles"><div id="garagehead"><b>Which vehicle?</b><span>It comes to the roadside next to you</span><button id="garageclose" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="garagelist"></div></div>
+    <p id="keys"></p>
+  </div>
+  <button id="credit"><span>Map data © OpenStreetMap contributors, Overture, Google Open Buildings, Meta and WRI, Copernicus</span> <u>About this map</u></button>
+</div>
+<dialog id="plan" aria-labelledby="plantitle"><header><b id="plantitle">Campus 25, second floor</b><span id="planroom"></span><button class="shutit" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div id="planbox"></div><p id="plannote"></p></dialog>
+<dialog id="about" aria-labelledby="abouttitle"><header><b id="abouttitle">About KALINGA 751</b><span>KIIT and 10 km around Campus 6, built from open data</span><button class="shutit" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div class="switches"><button id="onlysure" role="switch" aria-checked="false"><span><b>Only what is known</b><small>Hides guessed trees, bushes, lamps, traffic and people</small></span></button><button id="doorcol" role="switch" aria-checked="false"><span><b>Colour buildings by door</b><small>Green campus, blue public, grey locked</small></span></button></div>
+  <h2>How exact it is</h2><dl id="factlist"></dl>
+  <h2>Where it comes from</h2>
+  <ul id="sources">
+    <li><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> Roads, buildings, names, parks. Open Database Licence</li>
+    <li><a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps Foundation</a> Buildings (ODbL, with data from Google Open Buildings and Microsoft) and places (CDLA Permissive 2.0)</li>
+    <li><a href="https://sites.research.google/gr/open-buildings/temporal/" target="_blank" rel="noopener">Google Open Buildings 2.5D Temporal</a> Building heights of 2023. CC BY 4.0</li>
+    <li><a href="https://registry.opendata.aws/dataforgood-fb-forests/" target="_blank" rel="noopener">Canopy Height Maps, Meta and World Resources Institute</a> Trees. CC BY 4.0</li>
+    <li><a href="https://dataspace.copernicus.eu/" target="_blank" rel="noopener">Copernicus DEM GLO-30</a> Shape of the ground. © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA, all rights reserved</li>
+    <li><a href="https://sentinels.copernicus.eu/" target="_blank" rel="noopener">Copernicus Sentinel-2</a> Ground colour and water. Contains modified Copernicus Sentinel data 2026</li>
+    <li><a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a> Temperature, clouds, wind and rain of the year, from ECMWF models. CC BY 4.0</li>
+    <li><a href="https://mesonet.agron.iastate.edu/request/download.phtml?network=IN__ASOS" target="_blank" rel="noopener">Iowa Environmental Mesonet</a> Half-hourly reports of Bhubaneswar airport (VEBS): rain, thunder, fog, how far one can see</li>
+    <li><a href="https://digital.kiit.ac.in/map" target="_blank" rel="noopener">KIIT Navigator</a> List of hostels, canteens and sports places. Room order of Campus 25 from the KIIT Saathi layout</li>
+  </ul>
+  <p>All vehicles, people, trees and surfaces are made in code for this map. No model, photo or texture was taken from anywhere else.</p>
+  <p>This is a student project, not an official map of KIIT. Names belong to their owners.</p>
+</dialog>
+<script src="core.js"></script>
+<script src="sky.js"></script>
+<script src="shaders.js"></script>
+<script src="effects.js"></script>
+<script src="things.js"></script>
+<script src="cars.js"></script>
+<script src="walls.js"></script>
+<script src="house.js"></script>
+<script src="flora.js"></script>
+<script src="squares.js"></script>
+<script src="scene.js"></script>
+<script src="weather.js"></script>
+<script src="solid.js"></script>
+<script src="traffic.js"></script>
+<script src="people.js"></script>
+<script src="brain.js"></script>
+<script src="yards.js"></script>
+<script src="life.js"></script>
+<script src="drive.js"></script>
+<script src="ui.js"></script>
+<script src="player.js"></script>
+<script src="mini.js"></script>
+<script src="patrol.js"></script>
+<script src="find.js"></script>
+<script src="about.js"></script>
+<script src="almanac.js"></script>
+</body>
+</html>

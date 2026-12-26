@@ -1,0 +1,97 @@
+# KALINGA 751
+
+Walk and drive through KIIT and 10 km of Bhubaneswar, in 3D, in the browser.
+
+**Play: https://govindtech-official.github.io/kalinga-751/** (about 13 MB, works on phone and laptop)
+
+![KIIT Square on a rainy night](pictures/kiit-square-night-rain.jpg)
+
+Kalinga is the old name of this land. 751 is how every Bhubaneswar PIN code begins.
+
+This is an early version: the world is there, the missions are not.
+
+## What is in it
+
+- All KIIT campuses with their gates and closed boundaries, and everything within 10 km of Campus 6
+- KIIT Square, Patia Square and Damana Square, with traffic lights that the traffic obeys
+- One year of recorded weather, 26 December 2025 to 25 December 2026. Pick a date and an hour, and it rains when it rained
+- Day, evening and night, fog, wet roads, puddles and reflections
+- Traffic with Indian vehicles, and people who remember how you treated them
+- Search in English and Hinglish, a card for every building, and the way to any place
+- One security vehicle that goes round all campuses
+
+| | |
+|---|---|
+| ![KIIT Square](pictures/kiit-square-day.jpg) | ![Patia Square in the rain](pictures/patia-square-rain.jpg) |
+| ![Damana Square](pictures/damana-square-day.jpg) | |
+
+## Controls
+
+Press the walking figure to go down to the street.
+
+| Key | What it does |
+|---|---|
+| W A S D | Walk or drive |
+| Shift | Run |
+| F | Get into or out of a vehicle |
+| B | Get a vehicle |
+| V | Own eyes or from behind |
+| E, N, C | Talk, namaste, call out |
+| G | Go through a gate |
+| H | Horn |
+| R | Back on the road |
+| / | Find a place |
+| M | Map |
+
+On a phone there is a stick and two pedals.
+
+## Run it on your computer
+
+There is nothing to install or build.
+
+```
+python -m http.server 8000
+```
+
+Then open http://localhost:8000. It needs a browser with WebGL2.
+
+## How it is made
+
+Plain JavaScript and WebGL2, no engine and no library. Vehicles, people, trees and surfaces are made in code; no model, photo or texture was taken from anywhere else.
+
+| File | What it does |
+|---|---|
+| `kiit.bin` | The map: buildings, roads, trees, lamps, names |
+| `scene.js`, `shaders.js`, `effects.js` | Drawing, light, fog, reflections, colour |
+| `weather.js`, `weather.bin` | The recorded year of weather |
+| `traffic.js`, `cars.js` | Roads, traffic and vehicles |
+| `people.js`, `brain.js`, `life.js` | People and how they react (rules, not a language model) |
+| `squares.js` | The three squares |
+| `player.js`, `drive.js` | Walking and driving |
+
+## How exact it is
+
+Not everything is exact, and the page says so under "About KALINGA 751".
+
+- In 12 places picked at random, about 91 of 100 buildings on the satellite picture are in the map too, counted by eye
+- Roads are drawn wider than they are, and most widths are estimated
+- Most shop names come from one open list and are not checked
+- Street lamps, kinds of trees, bushes, people and traffic are placed by rule or invented
+- Rain and fog come from reports of Bhubaneswar airport. How hard it rained is partly estimated
+
+## Data and licences
+
+- Roads, buildings, names: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL
+- Buildings and places: [Overture Maps Foundation](https://docs.overturemaps.org/attribution/), ODbL and CDLA Permissive 2.0
+- Building heights: [Google Open Buildings 2.5D Temporal](https://sites.research.google/gr/open-buildings/temporal/), CC BY 4.0
+- Trees: [Canopy Height Maps](https://registry.opendata.aws/dataforgood-fb-forests/), Meta and World Resources Institute, CC BY 4.0
+- Ground: [Copernicus DEM GLO-30](https://dataspace.copernicus.eu/), © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA, all rights reserved
+- Ground colour and water: contains modified [Copernicus Sentinel](https://sentinels.copernicus.eu/) data 2026
+- Weather: [Open-Meteo.com](https://open-meteo.com/), CC BY 4.0, and airport reports from the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/)
+- Names of hostels, canteens and sports places: [KIIT Navigator](https://digital.kiit.ac.in/map)
+
+The map data in `kiit.bin` is built from OpenStreetMap and is available under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/1-0/).
+
+## Not official
+
+This is a student project. It is not made, checked or approved by KIIT. Names belong to their owners, and nobody in it is a real person.
