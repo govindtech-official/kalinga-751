@@ -16,7 +16,7 @@ Free mode is open. The story comes later.
 
 - Money, health, energy, a phone, a radio, a camera, and the game is saved in your browser
 - Jobs: food delivery, auto driver and a race
-- Get into any vehicle. Take one that is not yours and somebody reports it
+- Get into any vehicle. Take one that is not yours and a witness may phone security. If nobody sees it, nobody comes. Push the caller and the call stops
 - One to five stars: security and police first, then helicopter and roadblocks, special force, and the army at five. Stay out of sight and they give up
 - Caught, you pay a fine at the police station. Faint, and you wake up at KIMS with a bill
 - College runs from 9 to 5. At 5 the students walk home from every campus and buses take the others
