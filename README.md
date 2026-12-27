@@ -8,9 +8,25 @@ Walk and drive through KIIT and 10 km of Bhubaneswar, in 3D, in the browser.
 
 Kalinga is the old name of this land. 751 is how every Bhubaneswar PIN code begins.
 
-This is an early version: the world is there, the missions are not.
+Free mode is open. The story comes later.
 
-## What is in it
+![Start screen](pictures/start.jpg)
+
+## Free mode
+
+- Money, health, energy, a phone, a radio, a camera, and the game is saved in your browser
+- Jobs: food delivery, auto driver and a race
+- Get into any vehicle. Take one that is not yours and somebody reports it
+- One to five stars: security and police first, then helicopter and roadblocks, special force, and the army at five. Stay out of sight and they give up
+- Caught, you pay a fine at the police station. Faint, and you wake up at KIMS with a bill
+- College runs from 9 to 5. At 5 the students walk home from every campus and buses take the others
+- A shuttle from Campus 6 to Campus 25 that you can ride
+- Cricket, football and tennis on the grounds
+- No guns and no blood, because the college is a real one
+
+![5 pm at Campus 6](pictures/campus-6-five-pm.jpg)
+
+## What is in the world
 
 - All KIIT campuses with their gates and closed boundaries, and everything within 10 km of Campus 6
 - KIIT Square, Patia Square and Damana Square, with traffic lights that the traffic obeys
@@ -18,7 +34,7 @@ This is an early version: the world is there, the missions are not.
 - Day, evening and night, fog, wet roads, puddles and reflections
 - Traffic with Indian vehicles, and people who remember how you treated them
 - Search in English and Hinglish, a card for every building, and the way to any place
-- One security vehicle that goes round all campuses
+- Campus security: guards at the gates, vehicle checks near Campus 6 and 25, one vehicle on its round and one that goes where something happens
 
 | | |
 |---|---|
@@ -27,14 +43,21 @@ This is an early version: the world is there, the missions are not.
 
 ## Controls
 
-Press the walking figure to go down to the street.
+Press Free mode on the start screen. From the map, press the walking figure to go down to the street.
 
 | Key | What it does |
 |---|---|
 | W A S D | Walk or drive |
 | Shift | Run |
-| F | Get into or out of a vehicle |
+| Space | Jump, handbrake |
+| F | Get into or out of a vehicle, ride the shuttle |
 | B | Get a vehicle |
+| T | Phone |
+| X | Push |
+| O | Radio |
+| J | Leave the job |
+| K | Show all actions |
+| P | Pause |
 | V | Own eyes or from behind |
 | E, N, C | Talk, namaste, call out |
 | G | Go through a gate |
@@ -67,7 +90,10 @@ Plain JavaScript and WebGL2, no engine and no library. Vehicles, people, trees a
 | `traffic.js`, `cars.js` | Roads, traffic and vehicles |
 | `people.js`, `brain.js`, `life.js` | People and how they react (rules, not a language model) |
 | `squares.js` | The three squares |
-| `player.js`, `drive.js` | Walking and driving |
+| `player.js`, `drive.js`, `units.js` | Walking, driving, special vehicles |
+| `free.js`, `jobs.js`, `radio.js`, `start.js` | Free mode, phone, jobs, radio, start screen |
+| `force.js`, `crime.js`, `duty.js`, `patrol.js` | Stars, police, thieves, campus security |
+| `college.js`, `sport.js` | The college day, buses, shuttle, sports |
 
 ## How exact it is
 
@@ -77,6 +103,8 @@ Not everything is exact, and the page says so under "About KALINGA 751".
 - Roads are drawn wider than they are, and most widths are estimated
 - Most shop names come from one open list and are not checked
 - Street lamps, kinds of trees, bushes, people and traffic are placed by rule or invented
+- Class times, buses, the shuttle with its stops and fare, and how many police come are made up for the game
+- Only the people near you are drawn, about 200 at most
 - Rain and fog come from reports of Bhubaneswar airport. How hard it rained is partly estimated
 
 ## Data and licences

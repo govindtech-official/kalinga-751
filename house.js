@@ -10,6 +10,7 @@ const TRIM = [[.93, .92, .88], [.55, .24, .19], [.70, .40, .26], [.36, .40, .43]
 const mix3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t)), lin1 = c => c * c * (c * .305306011 + .682171111) + c * .012522878, lin3 = c => c.map(lin1), pk = c => c.map(v => Math.round(clamp(v, 0, 1) * 255)).reduce((s, v, i) => s | v << i * 8, 0);
 // colour, own colour or not, material and "leave as it is" for every building -> flags of the table the shaders read
 function dress(i, own) {      // [wall colour, flags]
+  if (OWN_NOW[i]) return [null, 8];
   const use = D.use[i], ty = TY[use], hs = h1f(F32(F32(i * F32(1.37)) + .5)), hq = h1f(F32(F32(i * F32(2.11)) + F32(3.7))), cp = D.cp[i], keep = cp === 6 || (cp === 25 && own && use !== 6); let c, mt = 0; if (own) c = null; else if (ty === 3) c = mix3([.90, .86, .78], [.86, .78, .68], hq); else if (ty === 5) c = mix3([.62, .60, .57], [.80, .77, .70], hq); else if (ty === 6) c = hq < .5 ? [.88, .70, .42] : [.90, .87, .80]; else { let k = 0; while (k < 11 && hs > PW[k]) k++; c = PC[k]; }
   if (!own && !keep) { const r = hf(i, 5); if (use === 0) mt = r < .06 ? 2 : r < .10 ? 3 : r < .19 ? 1 : 0; else if (use === 4) mt = r < .34 ? 2 : r < .46 ? 3 : r < .62 ? 1 : 0; if (mt === 1) c = mix3([.60, .57, .52], [.52, .51, .48], hq); }
   return [c, (own ? 8 : 0) | (keep ? 16 : 0) | (mt & 1 ? 32 : 0) | (mt & 2 ? 128 : 0)];

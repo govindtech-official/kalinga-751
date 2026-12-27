@@ -1,0 +1,18 @@
+// The radio of the vehicles. Every note is made by the browser while it plays; no recording is used.
+const RADIO = { i: -1, on: false, t: 0, k: 0, out: null, timer: 0, st: [
+  { n: 'Kalinga 99.4', w: 'Slow evening beats', bpm: 82, root: 45, ch: [[0, 3, 7, 10], [5, 8, 12, 15], [-2, 2, 5, 9], [3, 7, 10, 14]], sc: [0, 3, 5, 7, 10, 12, 15], kick: [0, 7, 10], snare: [4, 12], hat: 2, lead: .34, bass: 'sine', pad: .05 },
+  { n: 'Patia Beats', w: 'Fast dhol and bass', bpm: 128, root: 40, ch: [[0, 7, 12], [0, 7, 12], [3, 10, 15], [-2, 5, 10]], sc: [0, 1, 4, 5, 7, 8, 11, 12], kick: [0, 3, 6, 8, 11, 14], snare: [4, 12, 15], hat: 1, lead: .5, bass: 'sawtooth', pad: .025 },
+  { n: 'Raat FM', w: 'Quiet night', bpm: 60, root: 48, ch: [[0, 7, 12, 16], [0, 7, 14, 17], [-3, 4, 9, 12], [0, 7, 12, 16]], sc: [0, 2, 4, 6, 7, 9, 11, 12], kick: [0], snare: [], hat: 8, lead: .45, bass: 'sine', pad: .07 }] };
+const hz = n => 440 * 2 ** ((n - 69) / 12);
+function rNote(f, t, l, v, type, cut = 1800) { const c = SND.c, o = c.createOscillator(), q = c.createBiquadFilter(), g = c.createGain(); o.type = type; o.frequency.value = f; q.type = 'lowpass'; q.frequency.value = cut; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + Math.min(.02 + l * .1, .3)); g.gain.exponentialRampToValueAtTime(.0004, t + l); o.connect(q).connect(g).connect(RADIO.out); o.start(t); o.stop(t + l + .02); return o; }
+function rHit(t, f0, f1, l, v) { const o = rNote(f0, t, l, v, 'sine', 4000); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + l * .6); }
+function rNoise(t, l, v, f) { const c = SND.c, s = c.createBufferSource(), q = c.createBiquadFilter(), g = c.createGain(); s.buffer = SND.noise; q.type = 'highpass'; q.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0004, t + l); s.connect(q).connect(g).connect(RADIO.out); s.start(t, Math.random()); s.stop(t + l); }
+function rStep() {
+  const R_ = RADIO.st[RADIO.i], c = SND.c; if (!R_ || !c) return; const d = 60 / R_.bpm / 4; if (RADIO.t < c.currentTime) RADIO.t = c.currentTime + .05;
+  while (RADIO.t < c.currentTime + .5) { const t = RADIO.t, k = RADIO.k++, b = k % 16, bar = Math.floor(k / 16), C = R_.ch[bar % 4], quiet = bar % 16 > 13; if (b === 0) for (const n of C) for (const e of [-.06, .07]) rNote(hz(R_.root + 12 + n + e), t, d * 16.5, R_.pad, 'sawtooth', 620); if (R_.kick.includes(b) && !quiet) { rHit(t, 130, 42, .24, .55); if (R_.bpm > 100 && b % 8) rHit(t, 320, 190, .10, .20); } if (R_.snare.includes(b)) { rNoise(t, .16, .55, 1500); rHit(t, 240, 150, .10, .16); } if (b % R_.hat === 0 && R_.hat < 8) rNoise(t, .035, b % 4 === 2 ? .26 : .12, 6500);
+    if ([0, 6, 8, 11].includes(b) && R_.bpm > 70) rNote(hz(R_.root - 12 + C[0] + (b === 11 ? 7 : 0)), t, d * 2.6, .26, R_.bass, 420); if (b % 2 === 0 && Math.random() < R_.lead) { RADIO.n = clamp((RADIO.n ?? 3) + Math.round((Math.random() - .5) * 4), 0, R_.sc.length - 1); rNote(hz(R_.root + 24 + R_.sc[RADIO.n]), t, d * (2 + 4 * Math.random()), .085, 'triangle', 2600); } RADIO.t += d; }
+}
+function radioSet(i, say = true) {
+  RADIO.i = i; clearInterval(RADIO.timer); if (RADIO.out) { const o = RADIO.out; o.gain.setTargetAtTime(0, SND.c.currentTime, .08); setTimeout(() => o.disconnect(), 900); RADIO.out = null; } if (i < 0) { if (say) note('Radio off'); return; } if (!SND.on) soundOn(true); RADIO.out = SND.c.createGain(); RADIO.out.gain.value = .5; RADIO.out.connect(SND.out); RADIO.k = 0; RADIO.t = 0; RADIO.timer = setInterval(rStep, 180); rStep(); if (say) note(`${RADIO.st[i].n}. ${RADIO.st[i].w}`);
+}
+const radioNext = () => radioSet(RADIO.i + 1 >= RADIO.st.length ? -1 : RADIO.i + 1);

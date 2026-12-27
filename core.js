@@ -48,7 +48,7 @@ function solids() {
     D.G.push(G);
   }
   const z0 = D.get('z0'), h = D.get('h'), fl = D.get('fl'), use = D.get('use'), fg = D.get('fg'), dt = D.get('dt'), fa = D.get('fa'), wc = D.get('wc'), rc = D.get('rc'), pal = D.get('pal'), wcol = new Uint32Array(n), dr = new Uint8Array(n), rows = Math.ceil(n / 1024); for (const i of GONE_NOW) h[i] = 0; const B = new Uint32Array(1024 * rows * 4), rgb = c => pal[c * 3] | pal[c * 3 + 1] << 8 | pal[c * 3 + 2] << 16;
-  Object.assign(D, { use, cp: D.get('cp'), wcol, dr, wf, de, dt }); for (let i = 0, k = 0; i < n; i++, k += 4) { B[k] = (z0[i] + 10000) | h[i] << 16; B[k + 1] = fl[i] | use[i] << 8 | dt[i] << 16 | fa[i] << 24; const [own, f] = dress(i, rgb(wc[i]) !== 0); wcol[i] = own ? pk(own) : rgb(wc[i]); dr[i] = f; B[k + 2] = wcol[i] | (fg[i] & 71 | f) << 24; B[k + 3] = rgb(rc[i]) | (Math.imul(i + 7, 2654435761) >>> 24) << 24; }
+  Object.assign(D, { use, cp: D.get('cp'), wcol, dr, wf, de, dt }); for (let i = 0, k = 0; i < n; i++, k += 4) { B[k] = (z0[i] + 10000) | h[i] << 16; B[k + 1] = fl[i] | use[i] << 8 | dt[i] << 16 | fa[i] << 24; const [own, f] = dress(i, rgb(wc[i]) !== 0); wcol[i] = OWN_NOW[i] ?? (own ? pk(own) : rgb(wc[i])); dr[i] = f; B[k + 2] = wcol[i] | (fg[i] & 71 | f) << 24; B[k + 3] = rgb(rc[i]) | (Math.imul(i + 7, 2654435761) >>> 24) << 24; }
   Object.assign(D, { n, X, Y, start, nv, z0, h, fl, use, fg, wall, roof, idx, B, rows });
 }
 const ringOf = i => { const g = D.G[groupOf(i)], m = (D.multi[i] || [D.nv[i]])[0], r = []; for (let k = D.start[i]; k < D.start[i] + m; k++) r.push([g.x + D.X[k] / 10, g.y + D.Y[k] / 10]); return r; };
@@ -63,10 +63,11 @@ function trees() {
     for (let i = 0; i < m; i++) { const o = at + f[cell[i]]++; if (i < c) { const h = th[a + i] / 8, [kd, r] = kindOf(kx * 1000 + X[i], ky * 1000 + Y[i], h, tc[a + i] / 20, ts[a + i]); put(o, X[i], Y[i], h, r, kd, ts[a + i]); zm = Math.max(zm, h); } else { const t = more[i - c][2], q = t / 5, k = q ** .38 * smooth(-.05, .62, q) * mix(.58, 1, smooth(.5, 1.35, q)), tall = t > 7.5, h = t / (tall ? .885 : .78); put(o, X[i], Y[i], h, 3.05 * k, tall ? FK.palm2 : FK.palm, 2); zm = Math.max(zm, h); } }
     D.TG.push({ x: kx * 1000, y: ky * 1000, a: at, n: m, cells: cnt, h: zm, z: groundAt(kx * 1000 + 500, ky * 1000 + 500) }); at += m;
   }
+  for (const g of D.TG) for (let i = g.a; i < g.a + g.n; i++) if (cleared(g.x + u2[i * 4] / 4, g.y + u2[i * 4 + 1] / 4)) u1[i * 8 + 4] = 0;      // height 0: not drawn
   D.tree = { buf, u2, u1 }; D.treeZ = new Float32Array(n).fill(NaN);
   if (D.bg) {      // bushes, already sorted by squares of 125 m; all of them are estimates
     const bp = D.get('bp'), bh = D.get('bh'), bc = D.get('bc'), bk = D.get('bk'), N = bh.length, b2 = new ArrayBuffer(N * 8), w2 = new Uint16Array(b2), w1 = new Uint8Array(b2); D.BG = [];
-    for (const [kx, ky, a, c] of D.bg) { const cnt = new Uint32Array(65); let zm = 0; for (let i = a; i < a + c; i++) { const X = bp[i * 2], Y = bp[i * 2 + 1]; w2[i * 4] = X; w2[i * 4 + 1] = Y; w1[i * 8 + 4] = bh[i]; w1[i * 8 + 5] = bc[i]; w1[i * 8 + 6] = 1 | (FK.shrub + bk[i]) << 2; w1[i * 8 + 7] = Math.imul(X + Y * 4096 + 5, 2654435761) >>> 24; cnt[Math.min(7, X / 500 | 0) + 8 * Math.min(7, Y / 500 | 0) + 1]++; zm = Math.max(zm, bh[i] / 40); } for (let i = 0; i < 64; i++) cnt[i + 1] += cnt[i]; D.BG.push({ x: kx * 1000, y: ky * 1000, a, n: c, cells: cnt, h: zm, z: groundAt(kx * 1000 + 500, ky * 1000 + 500) }); }
+    for (const [kx, ky, a, c] of D.bg) { const cnt = new Uint32Array(65); let zm = 0; for (let i = a; i < a + c; i++) { const X = bp[i * 2], Y = bp[i * 2 + 1]; w2[i * 4] = X; w2[i * 4 + 1] = Y; w1[i * 8 + 4] = cleared(kx * 1000 + X / 4, ky * 1000 + Y / 4) ? 0 : bh[i]; w1[i * 8 + 5] = bc[i]; w1[i * 8 + 6] = 1 | (FK.shrub + bk[i]) << 2; w1[i * 8 + 7] = Math.imul(X + Y * 4096 + 5, 2654435761) >>> 24; cnt[Math.min(7, X / 500 | 0) + 8 * Math.min(7, Y / 500 | 0) + 1]++; zm = Math.max(zm, bh[i] / 40); } for (let i = 0; i < 64; i++) cnt[i + 1] += cnt[i]; D.BG.push({ x: kx * 1000, y: ky * 1000, a, n: c, cells: cnt, h: zm, z: groundAt(kx * 1000 + 500, ky * 1000 + 500) }); }
     D.bush = { buf: b2, u2: w2, u1: w1 }; D.bushZ = new Float32Array(N).fill(NaN);
   }
 }
