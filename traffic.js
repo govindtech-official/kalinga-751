@@ -80,6 +80,7 @@ function clash(a, b, wa = 1.8, wb = 1.8) {      // may two ways over a crossing 
   if (a === b || a.from === b.from) return 0; const far = wa + wb < 2 ? 1.5 : wa + wb < 3 ? 1.95 : wa + wb < 4 ? 2.4 : 2.9, key = a.key + '|' + b.key + '|' + far; let r = NET.hit.get(key); if (r !== undefined) return r; r = a.to.e === b.to.e && a.to.d === b.to.d && a.to.i === b.to.i ? 1e9 : 0; if (!r) for (let j = b.c.n - 1; j >= 0 && !r; j--) for (let i = 0; i < a.c.n; i++) if (Math.hypot(a.c.p[i * 2] - b.c.p[j * 2], a.c.p[i * 2 + 1] - b.c.p[j * 2 + 1]) < far) { r = b.c.s[j] + 1.2; break; } NET.hit.set(key, r); return r;
 }
 function mayGo(v, d) {
+  if (v.waits > NOW && v.wait < 9 && !v.pol) return false;      // a police vehicle with its siren comes along the other road
   if (v.red && !(v.q.sg || []).length) return false;      // it waits at its red light, not on the crossing
   // the short stretches inside a wide crossing are kept clear: nobody drives on to them while a queue stands there
   const e_ = v.q.to.e; if (e_ && e_.len < 75 && FLOW.queue.get(e_) > 1 && v.wait < 28 && !v.q.back) return false;
