@@ -7,6 +7,13 @@ const SHOTS = [      // hour, name, and the camera at both ends: x, y, distance,
   { h: 9.2, n: 'Campus 25', s: 10, a: [-341, 1128, 330, 5.4, .36], b: [-341, 1128, 250, 5.95, .22] },
   { h: 7.4, n: 'Campus 17', s: 9, a: [-30, -470, 260, 1.4, .24], b: [-30, -470, 200, 1.85, .18] },
   { h: 20.5, n: 'Patia', s: 9, a: [500, 330, 420, 3.6, .40], b: [420, 260, 330, 3.95, .28] }];
+// ---- a tab that was open before an update still plays the old copy. It looks now and then whether there is a newer one, and offers it
+const FRESH = { t: 0, on: false }, freshMine = () => [...document.querySelectorAll('script[src*="?v="], link[href*="?v="]')].map(e => (e.getAttribute('src') || e.getAttribute('href')).split('?v=')[1]).sort().join();      // asked only when all scripts of the page are there
+async function freshLook(now_) {
+  if (FRESH.on || document.hidden || document.readyState !== 'complete' || !now_ && Date.now() - FRESH.t < 150000) return; const mine_ = freshMine(); if (!mine_) return; FRESH.t = Date.now(); let h; try { const r = await fetch(location.pathname, { cache: 'reload' }); if (!r.ok) return; h = await r.text(); } catch (e) { return; } const new_ = [...h.matchAll(/\?v=(\w+)"/g)].map(m => m[1]).sort().join(); if (!new_ || new_ === mine_ || FRESH.on) return; FRESH.on = true;
+  const b = document.createElement('div'); b.id = 'fresh'; b.setAttribute('role', 'status'); b.innerHTML = '<p><b>The game was updated</b><span>This tab still plays the old copy</span></p><button data-f="go">Load the new one</button><button data-f="no">Later</button>'; document.body.append(b); b.onclick = e => { const k = e.target.dataset.f; if (k === 'no') b.remove(); if (k === 'go') { if (GAME.on && ME.on && !ME.P?.sc) gameSave(); location.reload(); } };
+}
+setInterval(freshLook, 60000); document.addEventListener('visibilitychange', () => freshLook()); addEventListener('focus', () => freshLook());
 const savedGame = () => { try { const g = JSON.parse(localStorage.getItem(SAVE_KEY)); return g && Number.isFinite(g.x) && Number.isFinite(g.cash) ? g : null; } catch (e) { return null; } };
 const nap = ms => new Promise(r => setTimeout(r, ms));
 function frontMake() {
