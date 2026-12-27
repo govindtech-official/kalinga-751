@@ -18,7 +18,7 @@ precision highp float; in vec2 uv; uniform sampler2D uA; out vec4 oC; void main(
 SH.volu = [FULL, `#version 300 es
 precision highp float; in vec2 uv; uniform sampler2D uA; uniform sampler2D uD; uniform vec4 uPj; out vec4 oC;
 void main() { float z = uPj.z / (uPj.w - (texelFetch(uD, ivec2(gl_FragCoord.xy), 0).r * 2. - 1.)); vec2 q = gl_FragCoord.xy * .5 - .5; ivec2 i = ivec2(floor(q)), m = textureSize(uA, 0) - 1; vec2 f = q - vec2(i); vec3 s = vec3(0.); float w = 0.; for (int k = 0; k < 4; k++) { ivec2 o = ivec2(k & 1, k >> 1); vec4 t = texelFetch(uA, clamp(i + o, ivec2(0), m), 0); float g = (o.x == 1 ? f.x : 1. - f.x) * (o.y == 1 ? f.y : 1. - f.y) + .02; g *= exp(-abs(t.a - z) / (.05 * z + .3)) + 1e-4; s += t.rgb * g; w += g; } oC = vec4(s / w, 0.); }`];
-// ---------------------------------------------------------------- particles: born by the page, moved by the graphics chip. Kinds: 0 dust, 1 exhaust, 2 leaf, 3 insect at a lamp, 4 specks in the sunlight, 5 spray of wet tyres, 6 steam
+// ---------------------------------------------------------------- particles: born by the page, moved by the graphics chip. Kinds: 0 dust, 1 exhaust, 2 leaf, 3 insect at a lamp, 4 specks in the sunlight, 5 spray of wet tyres, 6 steam; with the blasters (rang.js) 10 paper, 11 sparks of a rocket, 12 coloured powder, 13 coloured drops, 14 stars of a firework
 const PTL = `
 uniform highp sampler2DArrayShadow uShd; uniform sampler2D uLp;
 float litV(vec3 p) { vec4 a = SM0 * vec4(p, 1.); return max(abs(a.x), abs(a.y)) < .985 ? texture(uShd, vec4(a.xy * .5 + .5, 0., a.z * .5 + .5 - .0006)) : 1.; }
@@ -31,6 +31,7 @@ uniform highp sampler2DArray uShr; float roofZ(vec2 p) { vec2 q = (p - rn.xy) / 
 `;
 SH.puff = [HEAD + PTL + `
 layout(location=0) in vec4 aA; layout(location=1) in vec4 aB; layout(location=2) in vec4 aC; out vec2 vQ; flat out vec4 vI; flat out vec3 vL; out float vZ;
+const vec3 RC[9] = vec3[9](vec3(.744, .0075, .151), vec3(.930, .381, .0), vec3(.007, .366, .068), vec3(.0145, .096, .630), vec3(.275, .024, .526), vec3(.887, .080, .0025), vec3(.003, .397, .479), vec3(.686, .012, .024), vec3(.46, .58, .64));      // the colours of rang.js; the last one is water
 void main() {
   float t = mod(jit.w - aA.w, 7200.), L = aB.w, s = aC.x, sd = aC.z; int k = int(aC.y + .5); vQ = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.; if (L <= 0. || t > L) { gl_Position = vec4(2., 2., 2., 1.); return; } float f = t / L, al = 1.; vec3 p = aA.xyz, v = aB.xyz, w = vec3(zenC.xy * zenC.z, 0.), A = camR.xyz, B = camU.xyz; float g = gust(p.xy); vec3 c = vec3(1.);
   if (k == 2) {
@@ -38,16 +39,25 @@ void main() {
   else if (k == 3) { float o = jit.w * (1.3 + sd) + sd * 90.; p += vec3(sin(o * 2.1) + .5 * sin(o * 5.3 + 1.), cos(o * 1.7 + sd * 7.) + .5 * cos(o * 4.1), .7 * sin(o * 2.9 + sd * 3.) + .3 * sin(o * 7.)) * (.18 + .5 * fract(sd * 7.7)); al = smoothstep(0., .1, f) * smoothstep(1., .9, f); }
   else if (k == 4) { p += w * (.12 + .25 * g) * t + v * t + vec3(sin(t * .9 + sd * 30.), cos(t * .7 + sd * 50.), sin(t * .5 + sd * 11.)) * .12; al = smoothstep(0., .2, f) * smoothstep(1., .8, f); }
   else if (k == 5) { p += v * (1. - exp(-3. * t)) / 3. + w * .5 * t; p.z += -1.4 * t * t; s *= 1. + 3.4 * sqrt(t); al = (1. - f) * (1. - f) * smoothstep(0., .08, f); }
+  else if (k == 10) {      // paper: blown out, then it tumbles down slowly and lies there
+    float e0 = gz(p.xy + v.xy / 2.6) + .012, tl = max(p.z + v.z / 2.6 - e0, 0.) / aC.w + .385, a = min(t, tl), e = (1. - exp(-2.6 * a)) / 2.6; p += v * e + vec3(w.xy * (.22 + .4 * g), -aC.w) * (a - e) + vec3(cos(sd * 90. + a * 1.7), sin(sd * 70. + a * 1.3), 0.) * .20 * sin(a * 4.2 + sd * 40.) * min(a, 1.); p.z = max(p.z, gz(p.xy) + .012);
+    float h = sd * 60. + a * 2.8, r = t > tl ? .07 : a * (5. + 8. * fract(sd * 5.3)); vec3 q = vec3(cos(h), sin(h), 0.); A = q; B = vec3(-q.y * cos(r), q.x * cos(r), sin(r)); al = smoothstep(1., .92, f); c = RC[int(fract(sd * 17.3) * 9.)]; }
+  else if (k == 11) { p += v * (1. - exp(-2. * t)) * .5; p.z -= 1.5 * t * t; s *= 1. - .6 * f; al = 1. - f; }
+  else if (k == 12) { p += v * (1. - exp(-2.6 * t)) / 2.6 + w * .45 * t * (1. - exp(-1.5 * t)); p.z -= .10 * t; s *= 1. + aC.w * sqrt(t); al = pow(1. - f, 1.5) * smoothstep(0., .06, f); c = RC[int(min(sd * 9., 8.))]; }
+  else if (k == 13 || k == 14) {      // drops and stars: drawn out along their way
+    vec3 u = k == 13 ? v - vec3(0., 0., 9.8 * t) : v * exp(-1.5 * t) - vec3(0., 0., 1.9 * t), O; if (k == 13) p += v * t - vec3(0., 0., 4.9 * t * t); else { p += v * (1. - exp(-1.5 * t)) / 1.5 - vec3(0., 0., .95 * t * t); s *= 1. - .5 * f; } O = normalize(p - cam.xyz); u -= O * dot(u, O); float l = length(u); if (l > .15) { A = u / l; B = cross(O, A); } A *= 1. + (k == 13 ? min(l * .11, 1.6) : min(l * .42, 5.)); c = RC[int(min(sd * 9., 8.))];
+    al = k == 13 ? (1. - f * f) * step(gz(p.xy), p.z + s) : smoothstep(0., .02, f) * (1. - smoothstep(.55, 1., f)) * (f > .5 ? .45 + .55 * step(.5, fract(t * 11. + sd * 57.)) : 1.); }
   else { float dr = k == 6 ? .8 : 2.4; p += v * (1. - exp(-dr * t)) / dr + w * (k == 6 ? .35 : .5) * t * (1. - exp(-t)); if (k != 0) p.z += .35 * t; s *= 1. + aC.w * sqrt(t); al = pow(1. - f, 1.6) * smoothstep(0., .10, f); c = k == 0 ? vec3(.46, .36, .25) : k == 1 ? vec3(.30) : vec3(.9); }
-  vec3 V_ = p - cam.xyz; float d = length(V_), px = d * view.x * 2. / view.w, m = max(s, px * (k == 3 || k == 4 ? .75 : .6)); al *= min(1., s * s / (m * m) * (k == 3 || k == 4 ? 2.4 : 1.)); if (k < 2 || k > 4) { float a = sd * 50. + t * (sd - .5) * .8, x = cos(a), y = sin(a); vec3 A2 = A * x + B * y; B = B * x - A * y; A = A2; al *= smoothstep(.5, 1.6, d); }
+  vec3 V_ = p - cam.xyz; float d = length(V_), px = d * view.x * 2. / view.w, m = max(s, px * (k == 3 || k == 4 ? .75 : .6)); al *= min(1., s * s / (m * m) * (k == 3 || k == 4 ? 2.4 : 1.)); if (k < 2 || k > 4 && k < 10 || k == 12) { float a = sd * 50. + t * (sd - .5) * .8, x = cos(a), y = sin(a); vec3 A2 = A * x + B * y; B = B * x - A * y; A = A2; al *= k == 12 ? smoothstep(.2, .9, d) : smoothstep(.5, 1.6, d); }
   float up = p.z - gz(p.xy), sh = litV(p); vec3 amb = (skyC.rgb * .8 + (xE.rgb + xW.rgb + xN.rgb + xS.rgb) * .2) * .5 + gndC.rgb * .12, la = lampV(p, up);
-  vL = k == 2 ? c * (sunC.rgb * sh * .55 + amb * 1.1 + la * .8) : k == 3 ? la * 1.6 + vec3(.35, .26, .15) * misc.x : k == 4 ? sunC.rgb * sh * (.10 + 2.6 * pow(max(dot(V_ / d, sunD.xyz), 0.), 5.)) + amb * .5 : c * (sunC.rgb * sh * glowV(p) * 1.2 + amb + la * .55); al *= k == 0 ? .34 : k == 1 ? .15 : k == 5 ? .30 : k == 6 ? .22 : k == 4 ? .5 * sh : 1.; al *= exp(-fogT(cam.xyz, V_ / d, d)); vI = vec4(float(k), al, sd, s); gl_Position = VP * vec4(p + A * vQ.x * m + B * vQ.y * m, 1.); vZ = gl_Position.w;
+  vL = k == 2 || k == 10 || k == 12 || k == 13 ? c * (sunC.rgb * sh * .55 + amb * 1.1 + la * .8) + (k == 13 ? amb * .06 : vec3(0.)) : k == 11 ? vec3(1., .40, .09) * mix(4.5, .55, misc.x) : k == 14 ? (c * 1.1 + .006) * mix(3.4, .34, misc.x) + vec3(1., .80, .52) * mix(5., .55, misc.x) * exp(-f * 18.) : k == 3 ? la * 1.6 + vec3(.35, .26, .15) * misc.x : k == 4 ? sunC.rgb * sh * (.10 + 2.6 * pow(max(dot(V_ / d, sunD.xyz), 0.), 5.)) + amb * .5 : c * (sunC.rgb * sh * glowV(p) * 1.2 + amb + la * .55); al *= k > 9 ? (k == 12 ? .62 : k == 13 ? .92 : 1.) : k == 0 ? .34 : k == 1 ? .15 : k == 5 ? .30 : k == 6 ? .22 : k == 4 ? .5 * sh : 1.; al *= exp(-fogT(cam.xyz, V_ / d, d)); vI = vec4(float(k), al, sd, s); gl_Position = VP * vec4(p + A * vQ.x * m + B * vQ.y * m, 1.); vZ = gl_Position.w;
 }`, HEAD + `
 in vec2 vQ; flat in vec4 vI; flat in vec3 vL; in float vZ; uniform sampler2D uD; uniform sampler2D uBl; uniform float uEx; uniform vec2 uSt; uniform vec2 uSc; uniform vec4 uPj; out vec4 oC;
 ` + TONE + `
 void main() {
   float zb = uPj.z / (uPj.w - (texelFetch(uD, ivec2(gl_FragCoord.xy * uSc), 0).r * 2. - 1.)); if (vZ > zb + .02) discard; int k = int(vI.x); float r = dot(vQ, vQ), a; vec3 c = vL;
   if (k == 2) { float w = .46 * (1. - vQ.x * vQ.x) * (1. + .25 * vQ.x), y = abs(vQ.y); if (y > w || abs(vQ.x) > .96) discard; a = 1.; c *= .75 + .5 * smoothstep(.0, .05, y) * (1. - y); }
+  else if (k == 10) { if (abs(vQ.y) > .64 || abs(vQ.x) > .95) discard; a = 1.; c *= .84 + .16 * vQ.x; } else if (k == 11 || k == 14) { a = smoothstep(1., 0., r); a *= mix(a, 1., .4); c *= 1. + .8 * smoothstep(.22, 0., r); } else if (k == 13) { a = smoothstep(1., .5, r); c *= .8 + 1.1 * smoothstep(.40, .0, length(vQ - vec2(.22, .34))); }
   else if (k == 3 || k == 4) a = smoothstep(1., .1, r); else { if (r > 1.) discard; float n = texture(uN, vQ * .10 + vI.z * 7.).r * .6 + texture(uN, vQ * .24 - vI.z * 3.).g * .4; a = pow(1. - r, 1.3) * smoothstep(.18, .75, n + .3 * (1. - r)) * clamp((zb - vZ) / max(vI.w * 1.2, .15), 0., 1.); }
   a *= vI.y; if (a < .004) discard; oC = vec4(tone(c), min(a, 1.));
 }`];
@@ -93,7 +103,7 @@ function fxDraw() {      // on the finished picture
   if (WX.rain > 0 && E.e[2] - WX.z0 < 90) { gl.bindVertexArray(quadN); on('splash'); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, Math.round(1500 * k * WX.rain)); on('rain'); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, Math.round(13000 * k * WX.rain)); } gl.disable(gl.BLEND);
 }
 // ---------------------------------------------------------------- births
-function puff(k, x, y, z, vx, vy, vz, life, size, grow = 1) { if (!FX.d) { FX.n = FXN[Q.name] || 1000; FX.d = new Float32Array(FX.n * 12); } const i = FX.i++ % FX.n; FX.d.set([x, y, z, performance.now() / 1000 % 7200, vx, vy, vz, life, size, k, Math.random(), grow], i * 12); FX.lo = Math.min(FX.lo, i); FX.hi = Math.max(FX.hi, i); FX.till = Math.max(FX.till || 0, performance.now() / 1000 + life); }
+function puff(k, x, y, z, vx, vy, vz, life, size, grow = 1, rand = Math.random()) { if (!FX.d) { FX.n = FXN[Q.name] || 1000; FX.d = new Float32Array(FX.n * 12); } const i = FX.i++ % FX.n; FX.d.set([x, y, z, performance.now() / 1000 % 7200, vx, vy, vz, life, size, k, rand, grow], i * 12); FX.lo = Math.min(FX.lo, i); FX.hi = Math.max(FX.hi, i); FX.till = Math.max(FX.till || 0, performance.now() / 1000 + life); }
 function due(k, r, dt) { const v = (FX.rate[k] || Math.random()) + r * dt, n = Math.floor(v); FX.rate[k] = v - n; return Math.min(n, 12); }
 function fxStep(dt, T) {
   if (!HDR || S.sure || CALM || !E.e) { FX.live = false; return false; } const R = Math.random, q = { low: .35, medium: .7, high: 1 }[Q.name] || .5, e = E.e, up = e[2] - WX.z0, f = E.f; FX.live = T < (FX.till || 0); if (cam.d > 220 || up > 70) return FX.live || WX.rain > 0; const wet = WX.film;

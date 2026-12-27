@@ -23,7 +23,8 @@ Free mode is open. The story comes later.
 - College runs from 9 to 5. At 5 the students walk home from every campus and buses take the others
 - A shuttle from Campus 6 to Campus 25 that you can ride
 - Cricket, football and tennis on the grounds
-- No guns and no blood, because the college is a real one
+- No real guns and no blood, because the college is a real one
+- Cheat code GUNSORG: type it while you play, or give it to the phone. Ten toy blasters for a mad Holi, with colour, water, balloons, bubbles, samosas and more. Nobody gets hurt
 
 ![5 pm at Campus 6](pictures/campus-6-five-pm.jpg)
 
@@ -65,6 +66,7 @@ Press Free mode on the start screen. From the map, press the walking figure to g
 | H | Horn |
 | R | Back on the road |
 | / | Find a place |
+| GUNSORG | Blasters on or off. Click to fire, right button to aim, 1 to 0 to change |
 | M | Map |
 
 On a phone there is a stick and two pedals.
@@ -96,6 +98,7 @@ Plain JavaScript and WebGL2, no engine and no library. Vehicles, people, trees a
 | `inside.js`, `cabin.js`, `cabs.js`, `cabcars.js`, `cabwork.js`, `hands.js` | The inside of every vehicle, the dials and your arms |
 | `free.js`, `jobs.js`, `radio.js`, `start.js` | Free mode, phone, jobs, radio, start screen |
 | `force.js`, `crime.js`, `duty.js`, `patrol.js` | Stars, police, thieves, campus security |
+| `rang.js`, `toys.js` | The blasters of GUNSORG and the colour they leave |
 | `college.js`, `sport.js` | The college day, buses, shuttle, sports |
 
 ## How exact it is
