@@ -90,6 +90,7 @@ Plain JavaScript and WebGL2, no engine and no library. Vehicles, people, trees a
 | `weather.js`, `weather.bin` | The recorded year of weather |
 | `traffic.js`, `cars.js` | Roads, traffic and vehicles |
 | `people.js`, `brain.js`, `life.js` | People and how they react (rules, not a language model) |
+| `gait.js` | How people walk, run and stand |
 | `squares.js` | The three squares |
 | `player.js`, `drive.js`, `units.js` | Walking, driving, special vehicles |
 | `inside.js`, `cabin.js`, `cabs.js`, `cabcars.js`, `cabwork.js`, `hands.js` | The inside of every vehicle, the dials and your arms |
@@ -104,6 +105,7 @@ Not everything is exact, and the page says so under "About KALINGA 751".
 - In 12 places picked at random, about 91 of 100 buildings on the satellite picture are in the map too, counted by eye
 - Roads are drawn wider than they are, and most widths are estimated
 - The insides of the vehicles are made by eye, after looking at photos of such vehicles
+- Step rate and joint angles of walking and running follow published measurements, the rest of the movement is set by eye
 - Most shop names come from one open list and are not checked
 - Street lamps, kinds of trees, bushes, people and traffic are placed by rule or invented
 - Class times, buses, the shuttle with its stops and fare, and how many police come are made up for the game
