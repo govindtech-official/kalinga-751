@@ -34,7 +34,7 @@ Free mode is open. The story comes later.
 - Day, evening and night, fog, wet roads, puddles and reflections
 - Traffic with Indian vehicles, and people who remember how you treated them
 - Search in English and Hinglish, a card for every building, and the way to any place
-- Campus security: guards at the gates, vehicle checks near Campus 6 and 25, one vehicle on its round and one that goes where something happens
+- Campus security: guards who open the gate when you ask, vehicle checks near Campus 6 and 25, one vehicle on its round and one that goes where something happens
 
 | | |
 |---|---|
@@ -60,7 +60,7 @@ Press Free mode on the start screen. From the map, press the walking figure to g
 | P | Pause |
 | V | Own eyes or from behind |
 | E, N, C | Talk, namaste, call out |
-| G | Go through a gate |
+| G | Ask the guard to open a gate |
 | H | Horn |
 | R | Back on the road |
 | / | Find a place |

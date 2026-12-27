@@ -63,8 +63,6 @@ const MIND = {
       at = Math.atan2(pts[i][1] - pts[0][1], pts[i][0] - pts[0][0]); const me = turnTo(Math.PI / 2 - ME.h, at), first = Math.abs(me) < .6 ? 'Seedha jaiye' : Math.abs(me) > 2.4 ? 'Peeche mud ke jaiye' : me > 0 ? 'Baayein haath jaiye' : 'Daayein haath jaiye'; t = `${name}? ${first}${tn ? `, ${far_(run)} baad ${tn > 0 ? 'left' : 'right'}${road ? ` (${road})` : ''}` : ''}. Kareeb ${far_(r.len)} hai.`; }
     soon(P, react(P) + .2, () => { act(P, 'point', 3.6, clamp(turnTo(P.s.h, at), -2, 1.4)); look(P, P.s.x + Math.cos(at) * 9, P.s.y + Math.sin(at) * 9, P.s.z + 1.5, 1.6); say(P, t, 5.5); m.way++; feel(P, 0, 0, .1, .06); }); return t;
   },
-  // a guard lets you through the gate, or not
-  gate(P, inside, car) { lookMe(P, 3); turnBody(P, ME.x, ME.y, 3); if (P.op < -.45) { say(P, line_(P, TALK.gatebad)); act(P, 'stop', 2.2); return false; } say(P, line_(P, inside ? TALK.gateout : S.hour > 22 || S.hour < 5 ? TALK.gatenight : car ? TALK.gatecar : TALK.gate)); act(P, 'point', 1.8, 0); P.mem.gate = 1; return true; },
   // your vehicle touches another one: its driver stops, scolds, and drives on; people around look
   carHit(o, f) {
     if (o.mine) return; if (f > 2) o.hurt = NOW + 1.5 + Math.min(f * .5, 3.2); if (o.scold > NOW) return; o.scold = NOW + 4.5; o.bumps = (o.bumps || 0) + 1; later(.45, () => { if (o.gone) return; const P = voiceOf(o); say(P, line_(P, o.kq ? TALK.kqHit : f > 5 || o.bumps > 1 ? TALK.carHitBad : TALK.carHit), 2.8); lookMe(P, 4); feel(P, .1, .5, -.3, -.2); }); let n = 0; for (const P of FOLK) { const d = Math.hypot(P.s.x - o.x, P.s.y - o.y); if (d > 22 || !chance(.8)) continue; look(P, o.x, o.y, o.z + 1, 2.5); if (n < 1 && d < 12 && f > 2) { n++; soon(P, 1.4 + rnd01(), () => say(P, line_(P, TALK.carSee))); } }
