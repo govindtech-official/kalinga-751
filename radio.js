@@ -13,6 +13,6 @@ function rStep() {
     if ([0, 6, 8, 11].includes(b) && R_.bpm > 70) rNote(hz(R_.root - 12 + C[0] + (b === 11 ? 7 : 0)), t, d * 2.6, .26, R_.bass, 420); if (b % 2 === 0 && Math.random() < R_.lead) { RADIO.n = clamp((RADIO.n ?? 3) + Math.round((Math.random() - .5) * 4), 0, R_.sc.length - 1); rNote(hz(R_.root + 24 + R_.sc[RADIO.n]), t, d * (2 + 4 * Math.random()), .085, 'triangle', 2600); } RADIO.t += d; }
 }
 function radioSet(i, say = true) {
-  RADIO.i = i; clearInterval(RADIO.timer); if (RADIO.out) { const o = RADIO.out; o.gain.setTargetAtTime(0, SND.c.currentTime, .08); setTimeout(() => o.disconnect(), 900); RADIO.out = null; } if (i < 0) { if (say) note('Radio off'); return; } if (!SND.on) soundOn(true); RADIO.out = SND.c.createGain(); RADIO.out.gain.value = .5; RADIO.out.connect(SND.out); RADIO.k = 0; RADIO.t = 0; RADIO.timer = setInterval(rStep, 180); rStep(); if (say) note(`${RADIO.st[i].n}. ${RADIO.st[i].w}`);
+  RADIO.i = i; clearInterval(RADIO.timer); if (RADIO.out) { const o = RADIO.out; o.gain.setTargetAtTime(0, SND.c.currentTime, .08); setTimeout(() => o.disconnect(), 900); RADIO.out = null; } if (i < 0) { if (say) note('Radio off'); return; } if (!SND.on) soundOn(true); RADIO.out = SND.c.createGain(); RADIO.out.gain.value = .25; RADIO.out.connect(SND.lim); RADIO.k = 0; RADIO.t = 0; RADIO.timer = setInterval(rStep, 180); rStep(); if (say) note(`${RADIO.st[i].n}. ${RADIO.st[i].w}`);
 }
 const radioNext = () => radioSet(RADIO.i + 1 >= RADIO.st.length ? -1 : RADIO.i + 1);

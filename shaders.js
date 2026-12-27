@@ -375,7 +375,7 @@ void main() {
   c = cos(aT.w); s = sin(aT.w); vP = aT.xyz + vec3(p.x * c - p.y * s, p.x * s + p.y * c, p.z); vN = vec3(n.x * c - n.y * s, n.x * s + n.y * c, n.z);
   if (!car && aN.w > 0.) { float g = gust(aT.xy); vec2 w = sway(g, aC.x * 6.6, aU.w); vP.xy += w * aN.w * 1.5; vP.z -= length(w) * aN.w * .25; if (aM.x > 8.5 && aM.x < 9.5) { float t = jit.w * 5.2 + vP.x * 2.1 + vP.y * 1.7 + aU.w * 30.; vP += vec3(sin(t), cos(t * 1.13), sin(t * .77)) * (.010 + .055 * g) * max(aN.w - .3, 0.); } } gl_Position = VP * vec4(vP, 1.); }`, HEAD + FRAG + `
 in vec3 vP; in vec3 vN; in vec3 vL; in vec2 vT; flat in vec4 vC; flat in vec4 vM; flat in vec4 vS; in float vO; uniform vec4 uAx; uniform vec4 uSe; uniform sampler2D uTx; uniform float uMv;      // uSe: door seams and the height of the handles
-uniform vec4 uDo; uniform vec4 uDw; uniform vec4 uDp;      // an open door: see doors.js
+uniform vec4 uDo; uniform vec4 uDw; uniform vec4 uDp; uniform float uCut;      // an open door: see doors.js; uCut: of the vehicle you sit in only what lies ahead of the windscreen is drawn
 float pillar(float z) { return mix(uDp.x, uDp.z, (z - uDp.y) / (uDp.w - uDp.y)) - .075; }
 bool leafAt(vec3 p) { return p.x < uDw.x && p.x > uDw.y && p.z < uDw.z && p.z > .41 && abs(p.y) > uDw.w * mix(.80, .60, smoothstep(uDo.w - .1, uDw.z, p.z)) && p.x < pillar(p.z); }
 float ink(vec4 r) { return texture(uTx, mix(r.xy, r.zw, vec2(vL.x < 0. ? 1. - vT.x : vT.x, 1. - vT.y))).r; }
@@ -408,6 +408,7 @@ vec3 cabin(vec3 o, vec3 d, float sd, int ty) { squad = ty == 25 ? 1. : ty == 41 
   return best * smoothstep(-.06, .03, o.z - uSe.w);
 }
 void main() {
+  if ((int(vS.z + .5) & 1024) != 0 && (vL.x < uCut || (vL.x < uCut + .10 && int(vM.x + .5) == 2))) discard;
   vec3 V = normalize(vP - cam.xyz), n = normalize(vN), S = sunD.xyz; int m = int(vM.x + .5), ty = int(vC.a + .5); float b = dot(n, V);
   if (uDo.x > .5 && uDo.x < 3.5) { bool in_ = leafAt(vL); if (uDo.x < 1.5) { if (in_ && (vL.y < 0. ? uDo.y : uDo.z) > .004) discard; if (b > 0. && (m < 3 || m == 15 || m == 26)) { if (m == 1) discard; m = vL.z > uDo.w ? 24 : 8; } } else { if (!in_ || (vL.y < 0.) != (uDo.x < 2.5)) discard; if (m == 1) { if (vL.x > uDw.y + .045 && vL.x < pillar(vL.z) - .045 && vL.z < uDw.z - .035) discard; m = 2; } else if (b > 0.) m = 8; } }
   if (b > 0.) n = m > 8 ? -n : normalize(n - V * b * 1.05); float sd = vM.y, s = sun(vP, n), nl = max(dot(n, S), 0.), ao = m > 8 ? 1. : mix(.30, 1., smoothstep(.0, .75, vL.z)), f0 = .04, lod = 3., pw = 60., pk = .5, mt = 0.; vec3 c = vec3(.019, .019, .020);

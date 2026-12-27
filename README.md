@@ -17,6 +17,7 @@ Free mode is open. The story comes later.
 - Money, health, energy, a phone, a radio, a camera, and the game is saved in your browser
 - Jobs: food delivery, auto driver and a race
 - Get into any vehicle. Take one that is not yours and a witness may phone security. If nobody sees it, nobody comes. Push the caller and the call stops
+- Every vehicle has an inside. Press V and you drive from the driver's seat
 - One to five stars: security and police first, then helicopter and roadblocks, special force, and the army at five. You can break through a closed road, but it costs speed. Stay out of sight and they give up
 - Caught, you pay a fine at the police station. Faint, and you wake up at KIMS with a bill
 - College runs from 9 to 5. At 5 the students walk home from every campus and buses take the others
@@ -58,7 +59,7 @@ Press Free mode on the start screen. From the map, press the walking figure to g
 | J | Leave the job |
 | K | Show all actions |
 | P | Pause |
-| V | Own eyes or from behind |
+| V | Own eyes or from behind, in a vehicle the driver's seat |
 | E, N, C | Talk, namaste, call out |
 | G | Ask the guard to open a gate |
 | H | Horn |
@@ -91,6 +92,7 @@ Plain JavaScript and WebGL2, no engine and no library. Vehicles, people, trees a
 | `people.js`, `brain.js`, `life.js` | People and how they react (rules, not a language model) |
 | `squares.js` | The three squares |
 | `player.js`, `drive.js`, `units.js` | Walking, driving, special vehicles |
+| `inside.js`, `cabin.js`, `cabs.js`, `cabcars.js`, `cabwork.js`, `hands.js` | The inside of every vehicle, the dials and your arms |
 | `free.js`, `jobs.js`, `radio.js`, `start.js` | Free mode, phone, jobs, radio, start screen |
 | `force.js`, `crime.js`, `duty.js`, `patrol.js` | Stars, police, thieves, campus security |
 | `college.js`, `sport.js` | The college day, buses, shuttle, sports |
@@ -101,6 +103,7 @@ Not everything is exact, and the page says so under "About KALINGA 751".
 
 - In 12 places picked at random, about 91 of 100 buildings on the satellite picture are in the map too, counted by eye
 - Roads are drawn wider than they are, and most widths are estimated
+- The insides of the vehicles are made by eye, after looking at photos of such vehicles
 - Most shop names come from one open list and are not checked
 - Street lamps, kinds of trees, bushes, people and traffic are placed by rule or invented
 - Class times, buses, the shuttle with its stops and fare, and how many police come are made up for the game
