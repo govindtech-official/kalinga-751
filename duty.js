@@ -20,7 +20,7 @@ function qrGo(c) {
 }
 function qrCall(c) { if (QR.st === 'home' || QR.st === 'back') { if (!qrGo(c)) QR.q.push(c); } else QR.q.push(c); }
 function qrNext(v) {
-  const R = QR.st === 'go' ? QR.r : null; if (!R) return way(v.p, v.k); let i = R.indexOf(kqSign(v.p), Math.max(QR.k - 1, 0)); if (i < 0) { const w = qrWay(kqSign(v.p), qrGoals(QR.c.x, QR.c.y), 70); if (!w) return way(v.p, v.k); QR.r = w.r; QR.m = w.m; i = 0; return qrNext(v); } QR.k = i; const path = []; let a = v.p; while (++i < QR.r.length) { const e = NET.E[Math.abs(QR.r[i]) - 1], d = Math.sign(QR.r[i]), q = lanePiece(e, d, e === a.e ? laneCount(e) - 1 : Math.min(a.i, laneCount(e) - 1)); path.push(q); a = q; if (!e.int || path.length > 6) break; } return path.length ? path : way(v.p, v.k);
+  const R = QR.st === 'go' ? QR.r : null; if (!R) return way(v.p, v.k); let i = R.indexOf(kqSign(v.p), Math.max(QR.k - 1, 0)); if (i < 0) { const w = qrWay(kqSign(v.p), qrGoals(QR.c.x, QR.c.y), 70); if (!w) return way(v.p, v.k); QR.r = w.r; QR.m = w.m; i = 0; } QR.k = i; const path = []; let a = v.p; while (++i < QR.r.length) { const e = NET.E[Math.abs(QR.r[i]) - 1], d = Math.sign(QR.r[i]), q = lanePiece(e, d, e === a.e ? laneCount(e) - 1 : Math.min(a.i, laneCount(e) - 1)); path.push(q); a = q; if (!e.int || path.length > 6) break; } return path.length ? path : way(v.p, v.k);
 }
 function qrPace(v, v0, dt) {
   const e = v.p.e || v.p.to.e, on = QR.st === 'go'; QR.side -= dt; if (QR.side <= 0) { QR.side = .3; if (v.p.e) kqSide(v); if (on) { const c = Math.cos(v.h), s = Math.sin(v.h); around(v.x, v.y, 48, q => { if (!q.p || q === v || q.mine) return; const X = q.x - v.x, Y = q.y - v.y, f = X * c + Y * s; if (f > 0 && Math.abs(Y * c - X * s) < 8) q.yield = NOW + 2.5; }); } }
