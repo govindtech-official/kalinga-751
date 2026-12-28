@@ -1,5 +1,5 @@
 // Taking somebody's vehicle and what follows from it, and the very few thieves among the people.
-// It stays a light game: no weapons, nobody is hurt, the vehicle goes back to its owner and you get a warning. All of it is rules; nobody here is a real person.
+// It stays a light game: nobody is badly hurt, the vehicle goes back to its owner and you get a warning. All of it is rules; nobody here is a real person.
 Object.assign(AGES, { police: [26, 54] }); Object.assign(TITLE, { police: ['Police constable', 'Police constable'] });
 Object.assign(TALK.greet, { police: ['Namaskar. Sab theek?', 'Jai Hind! Boliye?', 'Namaste, koi dikkat?'] }); Object.assign(TALK.more, { police: ['Chori ho toh turant 112 par call karo.', 'Helmet pehno, chalaan bach jayega.', 'Raat ko patrolling hoti hai is road par.', 'Phone haath mein le ke road par mat chalo.'] }); TALK.goal.duty = ['Yahin duty par hoon.', 'Gaadiyan check kar rahe hain, bas.', 'Meri duty isi taraf hai.'];
 Object.assign(TALK, {
@@ -86,7 +86,7 @@ function newsOut(c) {      // now they know: whoever is on duty near sets out on
 { const was = MIND.bump; MIND.bump = (P, v) => { const c = LAW.call; if (c && c.on === P && v > 1) { c.stop(); P.act = null; act(P, 'scared', 2.5); soon(P, .3, () => say(P, line_(P, TALK.mum), 2.4)); P.flee = NOW + 5; P.haltTill = 0; note('The call was stopped'); } was(P, v); }; }
 const besideCar = (v, P) => { const [, Y] = inCar(v, P.s.x, P.s.y); return fromCar(v, berth(v.k)?.xr ?? 0, (Y < 0 ? -1 : 1) * (v.w / 2 + .46)); };
 function quarry(P, c) {      // where the one they are after is now; nothing when it is over or too far
-  if (c.done) return null; if (c.me) { const h = LAW.heat; if (!h || h.st !== 'hunted' || !ME.put) return null; const v = ME.drive || ME.P.sc && ME.took, q = v ? besideCar(v, P) : [ME.x, ME.y]; return Math.hypot(q[0] - P.s.x, q[1] - P.s.y) > 85 ? null : q; } const B_ = c.by; return B_ && FOLK.includes(B_) && !B_.free && farOf(B_.s, P.s) < 85 ? [B_.s.x, B_.s.y] : null;
+  if (c.done) return null; if (c.me) { const h = LAW.heat; if (!h || h.st !== 'hunted' || !ME.put) return null; const v = ME.drive || ME.P.sc && !ME.down && ME.took, q = v ? besideCar(v, P) : [ME.x, ME.y]; return Math.hypot(q[0] - P.s.x, q[1] - P.s.y) > 85 ? null : q; } const B_ = c.by; return B_ && FOLK.includes(B_) && !B_.free && farOf(B_.s, P.s) < 85 ? [B_.s.x, B_.s.y] : null;
 }
 function hunt(P, c, sec) {
   P.haltTill = 0; const go_ = quarry(P, c), fast = P.role === 'guard' ? 4.1 : 4.7; if (go_) { P.job = { hunt: c, till: NOW + sec, v: fast, r: 1.0, to: () => quarry(P, c), at: () => { if (c.me) { if (!ME.P.sc && (!ME.drive || ME.drive.v < 1.3)) nab(P); } else if (!c.by.free) nabThief(P, c); }, end: () => { if (c.done) return; if (P.near) say(P, line_(P, TALK.lost), 2.4); P.after?.(); } }; return; }

@@ -1,5 +1,5 @@
 // Free mode: what you have, what happens to you, and the phone, the pause and the camera.
-// It stays a light game: no real weapons and no blood, the blasters of rang.js throw colour, water and samosas. Whoever is worn out faints and wakes up in hospital.
+// It stays a light game: nobody dies and there is no blood, the blasters of rang.js throw colour, water and samosas. Whoever is worn out faints and wakes up in hospital.
 const GAME = { on: false, hp: 100, en: 100, cash: 500, day: 1, rep: 0, hurtT: -99, saveT: 0, hudT: 0, pause: false, lag: 0, busy: false, kmT: 0, last: null, st: { km: 0, foot: 0, taken: 0, got: 0, away: 0, faint: 0, jobs: 0, helped: 0, top: 0 } };
 const rs = n => '₹' + Math.round(n).toLocaleString('en-IN'), HOSP = [-583, -80], THANA = [-1086, 98];
 function gameStart(g, quiet) {

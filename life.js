@@ -84,7 +84,8 @@ function stepOf(P, dt, T) {
   for (let i = 0; i < P.q.length; i++) if (P.q[i][0] <= T) { const f = P.q.splice(i--, 1)[0][1]; f(); } if (ME.on && d < 24 && (P.tick = (P.tick + 1) % 15) === 0 && !ME.drive) MIND.notice(P, d, T);
   const halted = T < P.haltTill, stays = T < P.stay, J = P.job; let on = false;
   if (J && !(halted && !J.hunt)) {      // on the way to something, see crime.js and duty.js
-    on = true; if (P.g) { P.g.splice(P.g.indexOf(P), 1); P.g = null; } const q = T > J.till ? null : J.to(); if (!q) { if (P.job === J) P.job = null; J.end?.(); if (!P.job && P.task === 'guard' && P.home) goHome(P); } else { const l = Math.hypot(q[0] - s.x, q[1] - s.y), r = q[2] ?? J.r; if (l <= r && !q[2]) J.at?.(); else { [tx, ty] = aside(P, q[0], q[1]); want = J.v * (q[2] ? 1 : clamp(l - r + .35, .25, 1)); } }
+    on = true; if (P.g) { P.g.splice(P.g.indexOf(P), 1); P.g = null; } const q = T > J.till ? null : J.to(); if (q && T < P.aimT) hd = Math.atan2(P.aimAt[1] - s.y, P.aimAt[0] - s.x);      // he stands and takes aim, see lawfire.js
+    else if (!q) { if (P.job === J) P.job = null; J.end?.(); if (!P.job && P.task === 'guard' && P.home) goHome(P); } else { const l = Math.hypot(q[0] - s.x, q[1] - s.y), r = q[2] ?? J.r; if (l <= r && !q[2]) J.at?.(); else { [tx, ty] = aside(P, q[0], q[1]); want = J.v * (q[2] ? 1 : clamp(l - r + .35, .25, 1)); } }
   } else if (T < P.flee || T < P.away) {      // away from you
     const a = Math.atan2(s.y - ME.y, s.x - ME.x) + .5 * Math.sin(P.id); tx = s.x + Math.cos(a) * 4; ty = s.y + Math.sin(a) * 4; want = T < P.flee ? 3.6 : P.v0 * 1.35; if (P.g) { P.g.splice(P.g.indexOf(P), 1); P.g = null; } P.gone = true; if (P.task !== 'guard') { P.stay = 0; P.task = null; }
   } else if (P.come && T < P.come && d > 2.1 && ME.on) { tx = ME.x; ty = ME.y; want = P.v0; }
@@ -144,6 +145,7 @@ let roll = 0; function live(dt, T) {
   for (const f of [rangStep, traffic, dutyStep, gameStep, forceStep, collegeStep, gatesStep, sportStep, jobStep]) alive(f, dt, T); for (let i = SAID.length - 1; i >= 0; i--) if (SAID[i].till < T) SAID.splice(i, 1);
   // those far away take their steps less often
   const e = E.e, lim = REACH(), V_ = FO.vis; let n = you_(0, dt, T); roll++; for (const P of FOLK) { const s = P.s, d = Math.hypot(s.x - e[0], s.y - e[1], s.z - e[2]), every = d < 45 ? 1 : d < 90 ? 2 : 3; P.lag = (P.lag || 0) + dt; if ((roll + P.id) % every === 0) { alive(() => stepOf(P, Math.min(P.lag, .1), T)); P.lag = 0; s.keep = false; } else s.keep = true; }
+  alive(fireStep, dt, T);
   if (FO.on) { const L_ = []; for (const v of CARS_) if (!v.dead && !v.mine && !v.hid && RIDE[v.k]) { const d = Math.hypot(v.x - e[0], v.y - e[1], v.z - e[2]); if (d < lim * .85 && seen(v.x, v.y, v.z - .5, v.z + 2.2, 1.5)) L_.push([d, v]); } L_.sort((a, b) => a[0] - b[0]); for (const [, v] of L_) { if (n > 84) break; for (const P of crew_(v)) { sit(P, dt, T); P.s.keep = false; V_[n++] = [P.o, P.s, P]; } } for (const P of FOLK) { const s = P.s; if (n > 254) break; if (!byLens(s) && Math.hypot(s.x - e[0], s.y - e[1], s.z - e[2]) < lim && seen(s.x, s.y, s.z - .3, s.z + 2, .7)) V_[n++] = [P.o, s, P]; } }
   PP.n = n; return moved;
 }
