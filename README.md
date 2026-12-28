@@ -107,6 +107,7 @@ Not everything is exact, and the page says so under "About KALINGA 751".
 
 - In 12 places picked at random, about 91 of 100 buildings on the satellite picture are in the map too, counted by eye
 - Roads are drawn wider than they are, and most widths are estimated
+- Where a wall from the open map stood across a car road, it was opened by rule, not after a look at the place
 - The insides of the vehicles are made by eye, after looking at photos of such vehicles
 - Step rate and joint angles of walking and running follow published measurements, the rest of the movement is set by eye
 - Most shop names come from one open list and are not checked

@@ -1,4 +1,4 @@
-// Gates: you ask the guard, the guard comes and opens, the leaves swing, you walk or drive through, and it closes behind you.
+// Gates: you ask the guard, the guard comes and opens, the leaves slide or swing aside, you walk or drive through, and it closes behind you.
 // Whoever is wanted, or was rude to the guard, is not let in. Out you may always go. All of it is rules.
 Object.assign(TALK, {
   gateId: ['ID card dikhaiye.', 'Student ho? ID dikhao zara.', 'Kahan jaana hai? ID card?'], gatePass: ['Gaadi ka pass dikhaiye.', 'Gaadi andar le jaani hai? Pass dikhaiye.'], gateLate: ['Itni raat ko? Naam batao, entry likhni padegi.', 'Is time gate band rehta hai. ID dikhao.'],
@@ -8,21 +8,49 @@ Object.assign(TALK, {
 const GATE = { ask: null, open: new Set(), t: 0, n: 0 };
 const gateOut = g => { const o = outward(g); return (ME.x - g.x) * o.nx + (ME.y - g.y) * o.ny; };      // more than 0: you stand outside
 const gatePair = g => g.pair ??= HARD.gates.filter(o => o.w > 1.5 && Math.hypot(o.x - g.x, o.y - g.y) < 2.2);      // two gates in one place open together
-const gateLeaf = g => KQ.gates.find(q => q.g === g) || gateSwing(g, outward(g));
+const gateLeaf = g => KQ.gates.find(q => q.g === g) || gateSwing(g);
 const gateIsOpen = g => { const q = gateLeaf(g); return !!q && q.o > .6; };
 function gateMan(g) { if (g.P) return g.P; let b = null, d = 15; for (const o of HARD.gates) if (o.P) { const l = Math.hypot(o.x - g.x, o.y - g.y); if (l < d) { d = l; b = o.P; } } return b; }
 function gateRoom(g) { return g.room ??= (() => { const o = outward(g), ux = (g.x1 - g.x0) / g.w, uy = (g.y1 - g.y0) / g.w; return [1, -1].every(s => { for (let b = 1; b < 2.1; b += .5) if (![0, .6, -.6, 1.2, -1.2].some(a => Math.abs(a) < g.w / 2 && free(g.x + o.nx * b * s + a * ux, g.y + o.ny * b * s + a * uy, .3))) return false; return true; }); })(); }      // is there a way on both sides
+// ---- how the leaves open: each one slides along the wall, or, where the wall has no room for it, swings until it lies beside its post. Never into a road
+// The number of a leaf: 0 slides to its own side, 1 the same for a gate of one leaf, 2 slides to the far side behind the other leaf, 10 to 58 = swings by so many steps of 3 degrees; and 64 more = on the right-hand side of the line
+function leafAt(g, e, c, t = 1) {      // both ends of leaf e (0 or 1) on the ground when it is open by t
+  const m = e ? -1 : 1, X = e ? g.x1 : g.x0, Y = e ? g.y1 : g.y0, dx = (g.x1 - g.x0) / g.w, dy = (g.y1 - g.y0) / g.w, o = c & 64 ? -1 : 1, k = c & 63, L_ = g.s === 13 ? g.w - .5 : g.w / 2 - .33, at = (s, v) => [X + dx * m * s - dy * o * v, Y + dy * m * s + dx * o * v];
+  if (k < 10) { const r = (k === 2 ? g.w - .04 : k ? -g.w - .1 : -g.w / 2 - .27) * smooth(.08, 1, t), v = (k === 2 ? .52 : .36) * smooth(0, .14, t); return [...at(.32 + r, v), ...at(.32 + L_ + r, v)]; }
+  const a = k * .05236 * t, v = .36 * t * clamp((k * 3 - 95) / 60, 0, 1); return [...at(.32, v), ...at(.32 + Math.cos(a) * L_, v + Math.sin(a) * L_)];
+}
+const segFar = (x, y, l) => { const dx = l[2] - l[0], dy = l[3] - l[1], u = clamp(((x - l[0]) * dx + (y - l[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1); return Math.hypot(x - l[0] - dx * u, y - l[1] - dy * u); };
+const segCross = (a, b) => { const o = (p, q, r, s, x, y) => (r - p) * (y - q) - (s - q) * (x - p); return o(...a, b[0], b[1]) * o(...a, b[2], b[3]) < 0 && o(...b, a[0], a[1]) * o(...b, a[2], a[3]) < 0; };
+function gatePlan(g) {      // looked for once: the best place for each leaf
+  if (g.plan) return g.plan; if (g.x > -40 && g.x < 110 && Math.abs(g.y - 5) < 8) { const n = outward(g), s = n.nx * -(g.y1 - g.y0) + n.ny * (g.x1 - g.x0) > 0 ? 92 : 28; return g.plan = [s, s]; }      // the front of Campus 6 keeps its swinging leaves
+  const own = gatePair(g).includes(g) ? gatePair(g) : [g]; for (const o of own) if (o !== g && o.plan) { const same = Math.hypot(o.x0 - g.x0, o.y0 - g.y0) + Math.hypot(o.x1 - g.x1, o.y1 - g.y1), turned = Math.hypot(o.x0 - g.x1, o.y0 - g.y1) + Math.hypot(o.x1 - g.x0, o.y1 - g.y0); if (Math.min(same, turned) < 2.4) return g.plan = same < turned ? o.plan : [o.plan[1] ^ 64, o.plan[0] ^ 64]; }      // the same gate twice in the data opens as one
+  const R = g.w + 5, walls = [], dots = [], had = new Set(), ends = [[g.x0, g.y0], [g.x1, g.y1]], o = outward(g), inn = o.nx * -(g.y1 - g.y0) + o.ny * (g.x1 - g.x0) > 0 ? -1 : 1;
+  for (let X = Math.floor((g.x - R) / 16); X <= Math.floor((g.x + R) / 16); X++) for (let Y = Math.floor((g.y - R) / 16); Y <= Math.floor((g.y + R) / 16); Y++) { const h = hardAt(X, Y); for (const l of [...h.s, ...h.g || []]) { const k = l.map(v => Math.round(v * 50)).join(); if (had.has(k)) continue; had.add(k); if (!own.some(o => segFar(l[0], l[1], [o.x0, o.y0, o.x1, o.y1]) < .05 && segFar(l[2], l[3], [o.x0, o.y0, o.x1, o.y1]) < .05) && segFar(g.x, g.y, l) < R) walls.push(l); } for (const c of h.c) { const k = Math.round(c[0] * 20) + ' ' + Math.round(c[1] * 20); if (!had.has(k)) { had.add(k); if (Math.hypot(c[0] - g.x, c[1] - g.y) < R) dots.push(c); } } }
+  const ways = []; for (let X = -1; X < 2; X++) for (let Y = -1; Y < 2; Y++) for (const e of NET.grid.get((Math.floor(g.x / 100) + X) * 1000 + Math.floor(g.y / 100) + Y) || []) { if (had.has(e)) continue; had.add(e); for (let k = 0; k < e.n - 1; k++) { const l = [e.p[k * 2], e.p[k * 2 + 1], e.p[k * 2 + 2], e.p[k * 2 + 3]]; if (segFar(g.x, g.y, l) < R + e.w / 2) ways.push([l, e.w / 2, e.f & 4]); } }
+  const deep = (x, y, car) => { let m = -9; for (const [l, w, f] of ways) if (!f === !car) m = Math.max(m, w - segFar(x, y, l)); return m; }, near = (x, y) => { let m = Math.min(Math.hypot(x - g.x0, y - g.y0), Math.hypot(x - g.x1, y - g.y1)); for (const l of walls) m = Math.min(m, segFar(x, y, l)); return m; }, others = HARD.gates.filter(q => !own.includes(q) && Math.hypot(q.x - g.x, q.y - g.y) < R * 2), one = g.s === 13;
+  const pick = e => { const C = []; for (const o of [inn, -inn]) for (const k of [one ? 1 : 0, 2, ...Array.from({ length: 39 }, (_, i) => 20 + i)]) {
+    const c = k + (o < 0 ? 64 : 0), l = leafAt(g, e, c), q = [mix(l[0], l[2], .09), mix(l[1], l[3], .09), l[2], l[3]], path = k > 9 ? [.35, .7, .9].map(t => leafAt(g, e, c, t)).map(l => [mix(l[0], l[2], .09), mix(l[1], l[3], .09), l[2], l[3]]) : [[...leafAt(g, e, c, .3).slice(k === 2 ? 0 : 2, k === 2 ? 2 : 4), ...l.slice(k === 2 ? 2 : 0, k === 2 ? 4 : 2)]]; if (walls.some(w => segCross(q, w) || path.some(p => segCross(p, w))) || dots.some(d => segFar(d[0], d[1], q) < d[2] + .06)) continue; let car = 0, foot = 0, at = 0, gate = 9, sweep = 0;
+    for (let i = 1; i < 15; i++) { const x = mix(l[0], l[2], i / 14), y = mix(l[1], l[3], i / 14), n = near(x, y); car = Math.max(car, Math.min(deep(x, y, 1), n)); foot = Math.max(foot, Math.min(deep(x, y, 0), n)); if (n < .75) at++; for (const q of others) gate = Math.min(gate, segFar(x, y, [q.x0, q.y0, q.x1, q.y1])); }
+    if (k > 9) for (let t = .2; t < 1; t += .2) { const s = leafAt(g, e, c, t); sweep = Math.max(sweep, deep(s[2], s[3], 1)); }
+    C.push([10 * Math.max(0, car - .4) + 3 * Math.max(0, foot - .4) + 2.2 * (1 - at / 14) + (gate < .6 ? 4 : 0) + (k > 9 ? 1 + .25 * sweep : k === 2 ? .5 : 0) + (o === inn ? 0 : .15), c, l]); } return C.sort((a, b) => a[0] - b[0]).slice(0, 14); };
+  const A = pick(0), Z = one ? [[0, 0, null]] : pick(1); let b = null, bc = 1e9; for (const p of A) for (const q of Z) { if (p[0] + q[0] >= bc) break; const hit = q[2] && (segCross(p[2], q[2]) || [0, .5, 1].some(t => segFar(mix(p[2][0], p[2][2], t), mix(p[2][1], p[2][3], t), q[2]) < .1)); if (hit) continue; bc = p[0] + q[0]; b = [p[1], q[1]]; }
+  return g.plan = b || [(inn > 0 ? 0 : 64) + 28, (inn > 0 ? 0 : 64) + 28];
+}
+function leafMove(q, want, dt) {      // one step of the leaves, and into the picture with it
+  const g = q.g, p = g.s === 16 ? [0, 0] : gatePlan(g), far = Math.max(...p.map(c => (c & 63) < 10 ? (c & 63) === 0 ? g.w / 2 : g.w : 0)); q.o = clamp(q.o + (want ? dt : -dt) / Math.max(1.6, far / 2.2), 0, 1); const o = Math.round(smooth(0, 1, q.o) * 255); BAY.f[q.k * 7 + 6] = o ? o + 256 * p[0] + 32768 * p[1] + Math.floor(q.w * 4) / 4 : q.w;
+  gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, B.bay); gl.bufferSubData(gl.ARRAY_BUFFER, q.k * 28 + 24, BAY.f, q.k * 7 + 6, 1); clip[4] = clip[0] = clip[1] = null; T.kept = 0;
+}
 // what is solid of an open gate: the posts and the leaves that stand aside
 function gateSolid(g, q) {
-  const on = q.o > .6; if (g.l.open === on) return; g.l.open = on; const ux = (g.x1 - g.x0) / g.w, uy = (g.y1 - g.y0) / g.w, boom = g.s === 16, h = boom ? .3 : .32, L_ = []; if (on) { for (const [x, y, e] of [[g.x0, g.y0, 1], [g.x1, g.y1, -1]]) { L_.push([x, y, x + ux * h * e, y + uy * h * e]); if (boom || g.s === 13 && e < 0) continue; const r = g.s === 13 ? g.w - .5 : g.w / 2 - .33, c = Math.cos(1.44) * r * e, s = Math.sin(1.44) * r * q.side; L_.push([x + ux * h * e, y + uy * h * e, x + ux * (h * e + c) - uy * s, y + uy * (h * e + c) + ux * s]); } } g.l.aside = L_;
+  const on = q.o > .6; if (g.l.open === on) return; g.l.open = on; const ux = (g.x1 - g.x0) / g.w, uy = (g.y1 - g.y0) / g.w, boom = g.s === 16, h = boom ? .3 : .32, L_ = []; if (on) { for (const [x, y, e] of [[g.x0, g.y0, 1], [g.x1, g.y1, -1]]) { L_.push([x, y, x + ux * h * e, y + uy * h * e]); if (!boom && (g.s !== 13 || e > 0)) L_.push(leafAt(g, e > 0 ? 0 : 1, gatePlan(g)[e > 0 ? 0 : 1])); } } g.l.aside = L_;
   for (let X = Math.floor((g.x - g.w - 2) / 16); X <= Math.floor((g.x + g.w + 2) / 16); X++) for (let Y = Math.floor((g.y - g.w - 2) / 16); Y <= Math.floor((g.y + g.w + 2) / 16); Y++) { HARD.m.delete(hk(X, Y)); HARD.t.delete(hk(X, Y)); }
 }
 function gateInWay(g) {      // somebody or something stands where the leaves pass
-  const ux = (g.x1 - g.x0) / g.w, uy = (g.y1 - g.y0) / g.w, near = (x, y, r) => { const X = x - g.x, Y = y - g.y; return Math.abs(X * ux + Y * uy) < g.w / 2 + .3 && Math.abs(Y * ux - X * uy) < r; }, r = g.s === 16 ? 1.2 : Math.min(g.w / 2, 3.2); if (!ME.drive && near(ME.x, ME.y, Math.min(r, 1.6))) return true; for (const P of FOLK) if (near(P.s.x, P.s.y, .7)) return true;
+  const ux = (g.x1 - g.x0) / g.w, uy = (g.y1 - g.y0) / g.w, turns = g.s !== 16 && gatePlan(g).some(c => (c & 63) > 9), S_ = !turns ? [] : gatePlan(g).flatMap((c, e) => (c & 63) > 9 && !(g.s === 13 && e) ? [.2, .45, .7].map(t => leafAt(g, e, c, t)) : []), near = (x, y, r) => { const X = x - g.x, Y = y - g.y; return Math.abs(X * ux + Y * uy) < g.w / 2 + .3 && Math.abs(Y * ux - X * uy) < r || S_.some(l => segFar(x, y, l) < .5); }, r = g.s === 16 ? 1.2 : turns ? Math.min(g.w / 2, 3.2) : .9; if (!ME.drive && near(ME.x, ME.y, Math.min(r, 1.2))) return true; for (const P of FOLK) if (near(P.s.x, P.s.y, .7)) return true;
   for (const v of CARS_) if (!v.dead && Math.abs(v.x - g.x) < 14 && Math.abs(v.y - g.y) < 14) for (let a = -2; a < 3; a++) if (boxFar(g.x + ux * a * g.w * .22, g.y + uy * a * g.w * .22, v.x, v.y, v.h, v.l / 2, v.w / 2) < (v.mine ? r : .6)) return true; return false;
 }
 function gateOpen(g) {
-  const n = [-(g.y1 - g.y0), g.x1 - g.x0], away = -(Math.sign((ME.x - g.x) * n[0] + (ME.y - g.y) * n[1]) || 1); for (const o of gatePair(g)) { const q = gateLeaf(o); if (!q) continue; if (q.o === 0) q.side = away * (Math.sign(n[0] * -(o.y1 - o.y0) + n[1] * (o.x1 - o.x0)) || 1); o.till = NOW + 16; o.from = Math.sign(gateOut(o)) || 1; o.went = false; GATE.open.add(o); }
+  for (const o of gatePair(g)) { const q = gateLeaf(o); if (!q) continue; o.till = NOW + 16; o.from = Math.sign(gateOut(o)) || 1; o.went = false; GATE.open.add(o); }
 }
 function gatesStep(dt, T) {
   for (const [g, q] of COL.doors) if (q) gateSolid(g, q); for (const q of KQ.gates) gateSolid(q.g, q);
@@ -41,6 +69,6 @@ function gateAsk(g = ME.gate) {
   });
 }
 function gateSpot(g, P) {      // where the guard stands while it opens: beside the opening, clear of the leaves
-  const ux = (g.x1 - g.x0) / g.w, uy = (g.y1 - g.y0) / g.w, o = outward(g), s = Math.sign((P.s.x - g.x) * o.nx + (P.s.y - g.y) * o.ny) || 1, toMe = Math.sign(gateOut(g)) !== s, side_ = Math.sign((P.s.x - g.x) * ux + (P.s.y - g.y) * uy) || 1; let b = null, bs = 1e9; for (const e of [side_, -side_]) for (const a of toMe ? [g.w / 2 + .6, g.w / 2 + .1, g.w / 2 - .6] : [g.w / 2 - .5, g.w / 2 - .9]) for (const d of toMe ? [g.w / 2 + .4, g.w / 2 + 1, 1.2] : [.9, 1.3, 1.8]) { const x = g.x + ux * a * e + o.nx * s * d, y = g.y + uy * a * e + o.ny * s * d; if (!free(x, y, .3)) continue; const c = Math.hypot(x - P.s.x, y - P.s.y) + (toMe && d < g.w / 2 ? 4 : 0); if (c < bs) { bs = c; b = [x, y]; } } return b || [P.s.x, P.s.y];
+  const ux = (g.x1 - g.x0) / g.w, uy = (g.y1 - g.y0) / g.w, o = outward(g), s = Math.sign((P.s.x - g.x) * o.nx + (P.s.y - g.y) * o.ny) || 1, toMe = Math.sign(gateOut(g)) !== s, side_ = Math.sign((P.s.x - g.x) * ux + (P.s.y - g.y) * uy) || 1, leaves = g.s === 16 ? [] : gatePlan(g).flatMap((c, e) => g.s === 13 && e ? [] : [.3, .6, 1].map(t => leafAt(g, e, c, t))); let b = null, bs = 1e9; for (const e of [side_, -side_]) for (const a of toMe ? [g.w / 2 + .6, g.w / 2 + .1, g.w / 2 - .6] : [g.w / 2 - .5, g.w / 2 - .9]) for (const d of toMe ? [g.w / 2 + .4, g.w / 2 + 1, 1.2] : [.9, 1.3, 1.8]) { const x = g.x + ux * a * e + o.nx * s * d, y = g.y + uy * a * e + o.ny * s * d; if (!free(x, y, .3) || leaves.some(l => segFar(x, y, l) < .5)) continue; const c = Math.hypot(x - P.s.x, y - P.s.y) + (toMe && d < g.w / 2 ? 4 : 0); if (c < bs) { bs = c; b = [x, y]; } } return b || [P.s.x, P.s.y];
 }
 DO.gate = () => gateAsk();
