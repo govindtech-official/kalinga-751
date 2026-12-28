@@ -7,9 +7,20 @@
 <meta property="og:title" content="KALINGA 751"><meta property="og:description" content="Walk and drive through KIIT and 10 km of Bhubaneswar in 3D, in the browser. Real map, one year of recorded weather, traffic, people, day and night. A student project, not official."><meta property="og:type" content="website"><meta property="og:url" content="https://govindtech-official.github.io/kalinga-751/"><meta property="og:image" content="https://govindtech-official.github.io/kalinga-751/pictures/kiit-square-night-rain.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// on a weak connection one of the files can get lost. The page loads itself again, twice at most, and then it says so
+{
+  let k = 0; const keep = n => { try { sessionStorage.setItem('kalingaAgain', n); } catch (e) { k = 9; } }; try { k = +sessionStorage.getItem('kalingaAgain') || 0; } catch (e) { k = 9; }
+  addEventListener('error', e => {
+    const f = e.target.matches?.('script, link') && (e.target.getAttribute('src') || e.target.getAttribute('href')); if (!f || window.LOST || /^https?:/.test(f) || document.readyState === 'complete') return; window.LOST = f; if (k < 2 && navigator.onLine) { keep(k + 1); if (k < 9) { setTimeout(() => location.reload(), 700 * (k + 1)); return; } }
+    addEventListener('load', () => { keep(0); const t = document.querySelector('#loadtext'), b = document.createElement('button'); t.className = 'error'; t.textContent = 'A part of the game did not arrive. The connection may be weak'; b.textContent = 'Load it again'; b.onclick = () => location.reload(); t.after(b); });
+  }, true);
+  addEventListener('load', () => { if (!window.LOST) keep(0); });
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="map.css?v=43ce07b4">
+<link rel="stylesheet" href="map.css?v=c1f7a2c3">
 <link rel="stylesheet" href="game.css?v=c5c6508e">
 </head>
 <body data-size="10738135">
@@ -147,7 +158,7 @@
 <script src="yards.js?v=3badc10e"></script>
 <script src="life.js?v=be192044"></script>
 <script src="drive.js?v=93ecc42d"></script>
-<script src="ui.js?v=0b8b55a9"></script>
+<script src="ui.js?v=86fd87b3"></script>
 <script src="player.js?v=f4f8a1e6"></script>
 <script src="mini.js?v=be7eb5d8"></script>
 <script src="patrol.js?v=ec56acea"></script>

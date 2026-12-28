@@ -18,6 +18,7 @@ button:focus-visible, input:focus-visible, canvas:focus-visible { outline: 3px s
 #loadbar { position: absolute; inset: 0; background: #3a4043; clip-path: inset(0 100% 0 0); }
 #loadbar::after { content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 2px; background: repeating-linear-gradient(90deg, var(--line) 0 18px, transparent 18px 34px); }
 #loadtext { color: var(--quiet); }
+#load button { min-height: 44px; padding: 0 22px; border-radius: 6px; font-weight: 700; background: var(--paint); color: var(--tar); }
 
 /* where you are looking: a direction sign, with the search under it */
 #place { position: fixed; left: 16px; top: 16px; width: min(300px, calc(100vw - 110px)); }
