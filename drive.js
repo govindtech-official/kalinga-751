@@ -7,8 +7,11 @@ const RUN = {      // name, pull m/s2, top speed m/s, grip, steering lock, tonne
 const MINE = [], leftOf = v => { const o = KINDS[v.k]; return o.two ? .62 : v.k === 18 || v.k === 19 ? v.w : v.w + .10; };
 // a vehicle of your own: the traffic sees it and goes round it, but does not steer it
 function ownCar(k, x, y, h, c, c2, u) {
-  const o = KINDS[k], v = { id: ++addCar.id, k, l: o.l, w: o.two ? .6 : o.w, two: o.two, p: { mine: true, e: null, off: 0, L: 1e9, w: 99, k: 9, tt: 0 }, o: null, q: null, s: 0, v: 0, a: 0, dl: 0, home: 0, dt: 0, roll: u * 6, steer: 0, x, y, z: floorAt(x, y), h, sf: 0, sl: 0, lean: 0, lt: 64, c, c2, u, temper: .5, pass: false, wait: 0, stuck: 0, horn: 0, by: 0, hail: 0, seats: null, name: null, node: null, crew: [], mine: true, vx: 0, vy: 0, r: 0, st: 0, loose: 0, u_: 0, rough: 0, way: 0, zz: null, hits: 0 }; settleCar(v, 0); MINE.push(v); CARS_.push(v);
+  const v = carBody(k, x, y, h, c, c2, u); MINE.push(v);
   while (MINE.length > 7) { const e = MINE.filter(q => q !== v && q !== ME.drive).sort((a, b) => Math.hypot(b.x - ME.x, b.y - ME.y) - Math.hypot(a.x - ME.x, a.y - ME.y))[0]; if (!e) break; giveUp(e); } return v;
+}
+function carBody(k, x, y, h, c, c2, u) {      // what stands on the road; it is yours only when it is in MINE too
+  const o = KINDS[k], v = { id: ++addCar.id, k, l: o.l, w: o.two ? .6 : o.w, two: o.two, p: { mine: true, e: null, off: 0, L: 1e9, w: 99, k: 9, tt: 0 }, o: null, q: null, s: 0, v: 0, a: 0, dl: 0, home: 0, dt: 0, roll: u * 6, steer: 0, x, y, z: floorAt(x, y), h, sf: 0, sl: 0, lean: 0, lt: 64, c, c2, u, temper: .5, pass: false, wait: 0, stuck: 0, horn: 0, by: 0, hail: 0, seats: null, name: null, node: null, crew: [], mine: true, vx: 0, vy: 0, r: 0, st: 0, loose: 0, u_: 0, rough: 0, way: 0, zz: null, hits: 0 }; settleCar(v, 0); CARS_.push(v); return v;
 }
 function giveUp(v) { const i = MINE.indexOf(v), j = CARS_.indexOf(v); if (i >= 0) MINE.splice(i, 1); if (j >= 0) CARS_.splice(j, 1); v.gone = true; if (v.from !== undefined) still_(v.from, true); }
 // a parked vehicle of the map is taken out of the still picture, or put back
@@ -93,7 +96,8 @@ function loosen(v) {      // a parked vehicle that is hit hard starts to move to
 }
 // ---- people and your vehicle: it brakes for whoever is in front, they step aside, and nobody is run over
 function mindPeople(v, I, T, dt) {
-  const c = Math.cos(v.h), s = Math.sin(v.h), u = v.u_, dir = u < -.3 || I.back && u < .3 ? -1 : 1, au = Math.abs(u), look = au * au / 13 + 1.1 + au * .12; let safe = 0; for (const P of FOLK) { const X = P.s.x - v.x, Y = P.s.y - v.y; if (Math.abs(X) > 34 || Math.abs(Y) > 34) continue; const f = (X * c + Y * s) * dir - v.l / 2, l = Y * c - X * s, al = Math.abs(l), W_ = v.w / 2 + .34;
+  const c = Math.cos(v.h), s = Math.sin(v.h), u = v.u_, dir = u < -.3 || I.back && u < .3 ? -1 : 1, au = Math.abs(u), look = au * au / 13 + 1.1 + au * .12; let safe = 0; for (const P of NAMES_.feet.length ? FOLK.concat(NAMES_.feet) : FOLK) { const X = P.s.x - v.x, Y = P.s.y - v.y; if (Math.abs(X) > 34 || Math.abs(Y) > 34) continue; const f = (X * c + Y * s) * dir - v.l / 2, l = Y * c - X * s, al = Math.abs(l), W_ = v.w / 2 + .34;
+    if (P.net && (f < -.8 || au < 1.5 && (I.go || I.back))) continue;      // another player steps aside in their own game; until then you creep
     if (f > -v.l && f < 0 && al < W_) { const q = Math.sign(l) || 1, d = Math.min(W_ - al, 7 * dt + au * dt * .7); P.s.x -= s * q * d; P.s.y += c * q * d; if (!P.kick) P.kick = [-s * q, c * q, 3]; if (au > .6) { const near = f > -.8; if (near) safe = 1.5; } if (au > 1 && !(P.carT > T)) { P.carT = T + 3; MIND.carNear(P, v, 1); } continue; }
     if (au > 1 && al >= W_ && al < W_ + .4 && f < au * .8 + .6 && f > -v.l) { const q = Math.sign(l) || 1, d = Math.min(W_ + .4 - al, 3.4 * dt); P.s.x -= s * q * d; P.s.y += c * q * d; }      // nobody walks into the side of a moving vehicle
     if ((I.go || I.back) && au < 3 && f > -.3 && f < 2.6 && al < W_ + .3 && !P.sc) { const e = P.dodgeCar && P.dodgeCar[1] > T ? P.dodgeCar[0] : [Math.sign(l) || 1, -(Math.sign(l) || 1)].find(e => free(v.x + c * dir * (f + v.l / 2) - s * e * (W_ + .4), v.y + s * dir * (f + v.l / 2) + c * e * (W_ + .4), .22)) || Math.sign(l) || 1; P.dodgeCar = [e, T + 1.2]; const d = 3.2 * dt; P.s.x -= s * e * d; P.s.y += c * e * d; P.kick = [-s * e, c * e, 3]; if (!(P.carT > T)) { P.carT = T + 3; MIND.carNear(P, v, 0); } }      // you want to go: whoever stands in front steps to the side

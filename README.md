@@ -23,10 +23,25 @@ Free mode is open. The story comes later.
 - College runs from 9 to 5. At 5 the students walk home from every campus and buses take the others
 - A shuttle from Campus 6 to Campus 25 that you can ride
 - Cricket, football and tennis on the grounds
+- Play online with friends or whoever is there
 - From two stars the police carry a taser, from three stars rubber bullets, and they aim at legs and arms only. Hit in the leg you limp, hit in the arm you drop your blaster. Nobody dies and there is no blood, because the college is a real one
 - Cheat code GUNSORG: type it while you play, or give it to the phone. Ten toy blasters for a mad Holi, with colour, water, balloons, bubbles, samosas and more. Nobody gets hurt
 
 ![5 pm at Campus 6](pictures/campus-6-five-pm.jpg)
+
+## Play online
+
+Press Play online on the start screen, write a name and choose what you wear.
+
+- Public server: you meet whoever is there, up to 24 players in one. When it is full the next one opens
+- Your own server: you get a code of six letters and digits and a link for your friends. Whoever made it can set the time of day, lock it and send somebody out
+- You see each other walk, drive and jump. Stand next to a friend's vehicle and press F to ride along. With GUNSORG you can throw colour at each other
+- There is no free chat, only 16 ready sentences
+- People, traffic and police are your own, the others do not see them
+- The server passes on your name, your look and where you are. It forgets them when you leave
+- It runs on a free plan. After a very busy day online play can stop until 5:30 am Indian time, playing alone always works
+
+![A group at Campus 6, here with test players](pictures/online.jpg)
 
 ## What is in the world
 
@@ -63,6 +78,7 @@ Press Free mode on the start screen. From the map, press the walking figure to g
 | V | Own eyes or from behind, in a vehicle the driver's seat |
 | E, N, C | Talk, namaste, call out |
 | G | Ask the guard to open a gate |
+| L, Y | Online: who is here, say something |
 | H | Horn |
 | R | Back on the road |
 | / | Find a place |
@@ -81,9 +97,20 @@ python -m http.server 8000
 
 Then open http://localhost:8000. It needs a browser with WebGL2.
 
+### Your own game server
+
+The server in `server/` is a Cloudflare Worker with Durable Objects. To try it on your computer you need Node.js:
+
+```
+cd server
+npx wrangler dev --port 8787
+```
+
+Then open http://localhost:8000/?server=http://127.0.0.1:8787. The tests run with `node --test test/rooms.test.mjs`. To put a server of your own online, use `npx wrangler deploy`, write its address into `SERVER` in `net.js` and the address of your page into `PAGES` in `server/src/worker.js`.
+
 ## How it is made
 
-Plain JavaScript and WebGL2, no engine and no library. Vehicles, people, trees and surfaces are made in code; no model, photo or texture was taken from anywhere else.
+Plain JavaScript and WebGL2, no engine and no library. Online play uses one small server. Vehicles, people, trees and surfaces are made in code; no model, photo or texture was taken from anywhere else.
 
 | File | What it does |
 |---|---|
@@ -101,6 +128,8 @@ Plain JavaScript and WebGL2, no engine and no library. Vehicles, people, trees a
 | `rang.js`, `toys.js` | The blasters of GUNSORG and the colour they leave |
 | `lawkit.js`, `lawfire.js` | Taser and rubber bullets of the police |
 | `college.js`, `sport.js` | The college day, buses, shuttle, sports |
+| `net.js`, `mates.js`, `online.js` | Online: the line to the server, the other players, the menus |
+| `server/` | The game server and its tests |
 
 ## How exact it is
 
@@ -132,4 +161,4 @@ The map data in `kiit.bin` is built from OpenStreetMap and is available under th
 
 ## Not official
 
-This is a student project. It is not made, checked or approved by KIIT. Names belong to their owners, and nobody in it is a real person.
+This is a student project. It is not made, checked or approved by KIIT. Names belong to their owners, and nobody in it is a real person, except the other players online.
